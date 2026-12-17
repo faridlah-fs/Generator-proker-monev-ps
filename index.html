@@ -1933,7 +1933,11 @@ function createEmptySchoolProfile(idx) {
     baseline: "",
     akar: "",
     komitmen: "",
-    target: ""
+    target: "",
+    pbdFileName: "",
+    pbdRingkasan: "",
+    pbdAkarMasalah: "",
+    pbdRekomendasi: ""
   };
 }
 
@@ -1948,7 +1952,9 @@ function isSchoolProfileFilled(p) {
     (p.baseline || "").trim() ||
     (p.akar || "").trim() ||
     (p.komitmen || "").trim() ||
-    (p.target || "").trim()
+    (p.target || "").trim() ||
+    (p.pbdFileName || "").trim() ||
+    (p.pbdRingkasan || "").trim()
   );
 }
 
@@ -2371,8 +2377,28 @@ function renderSchoolSelectors() {
 function onSelectPbdTargetSchool(idx, overwriteIfFilled = true) {
   const p = schoolProfiles[idx];
   if (!p) return;
-  if ($("pbdSchoolName") && (overwriteIfFilled || !$("pbdSchoolName").value.trim())) $("pbdSchoolName").value = p.sekolah || "";
-  if ($("pbdSchoolNpsn") && (overwriteIfFilled || !$("pbdSchoolNpsn").value.trim())) $("pbdSchoolNpsn").value = p.npsn || "";
+  if ($("pbdSchoolName")) $("pbdSchoolName").value = p.sekolah || "";
+  if ($("pbdSchoolNpsn")) $("pbdSchoolNpsn").value = p.npsn || "";
+  if ($("pbdRingkasan")) $("pbdRingkasan").value = p.pbdRingkasan || p.baseline || "";
+  if ($("pbdAkarMasalah")) $("pbdAkarMasalah").value = p.pbdAkarMasalah || p.akar || "";
+  if ($("pbdRekomendasi")) $("pbdRekomendasi").value = p.pbdRekomendasi || p.target || "";
+  if ($("pbdFileStatus")) {
+    if (p.pbdFileName) {
+      $("pbdFileStatus").textContent = `✔ File "${p.pbdFileName}" tersimpan untuk ${p.sekolah || "sekolah ini"}${p.npsn ? " (NPSN: " + p.npsn + ")" : ""}.`;
+    } else {
+      $("pbdFileStatus").textContent = `Belum ada file Rapor PBD yang diunggah untuk ${p.sekolah || "sekolah ini"}.`;
+    }
+  }
+  saveCurrentData();
+}
+
+function savePbdAnalysisFieldsToSelectedSchool() {
+  const idx = Number($("pbdTargetSchoolSelect")?.value || 0);
+  const p = schoolProfiles[idx];
+  if (!p) return;
+  p.pbdRingkasan = $("pbdRingkasan")?.value || "";
+  p.pbdAkarMasalah = $("pbdAkarMasalah")?.value || "";
+  p.pbdRekomendasi = $("pbdRekomendasi")?.value || "";
   saveCurrentData();
 }
 
@@ -2516,8 +2542,10 @@ $("pbdExcelFile")?.addEventListener("change", async function (e) {
       switchActiveSchoolProfile(targetIdx);
     }
 
-    $("pbdFileStatus").textContent = `✔ File "${file.name}" terbaca (${detected.name || "Sekolah terdeteksi"}${detected.npsn ? " - NPSN: " + detected.npsn : ""}).`;
+    schoolProfiles[targetIdx].pbdFileName = file.name;
+    $("pbdFileStatus").textContent = `✔ File "${file.name}" tersimpan untuk ${schoolProfiles[targetIdx].sekolah || "Sekolah terdeteksi"}${schoolProfiles[targetIdx].npsn ? " (NPSN: " + schoolProfiles[targetIdx].npsn + ")" : ""}.`;
     analyzePbdData();
+    e.target.value = "";
   } catch (err) {
     $("pbdFileStatus").textContent = "Gagal membaca file Excel. Pastikan format file valid (.xlsx / .xls).";
     showToast("Gagal membaca file Excel Rapor PBD.", "err");
@@ -2534,6 +2562,11 @@ function analyzePbdData() {
   $("pbdRingkasan").value = `Capaian Literasi dan Numerasi pada ${selectedSchool}${selectedNpsn ? " (NPSN: " + selectedNpsn + ")" : ""} jenjang ${jenjang} menunjukkan perlunya penguatan kompetensi membaca teks informasi dan penalaran kuantitatif, disertai peningkatan kualitas aktivasi kognitif pembelajaran.`;
   $("pbdAkarMasalah").value = `Perencanaan pembelajaran belum sepenuhnya diawali asesmen awal kesiapan belajar murid, serta supervisi akademik kepala sekolah belum berfokus pada refleksi pengalaman belajar mendalam.`;
   $("pbdRekomendasi").value = `Melaksanakan pendampingan berbasis coaching kepada kepala sekolah untuk menggerakkan komunitas belajar dalam merancang Pembelajaran Mendalam dan umpan balik formatif.`;
+  if (schoolProfiles[targetIdx]) {
+    schoolProfiles[targetIdx].pbdRingkasan = $("pbdRingkasan").value;
+    schoolProfiles[targetIdx].pbdAkarMasalah = $("pbdAkarMasalah").value;
+    schoolProfiles[targetIdx].pbdRekomendasi = $("pbdRekomendasi").value;
+  }
   saveCurrentData();
   showToast("✨ Analisis Rapor PBD berhasil dirumuskan!", "ok");
 }
@@ -2729,7 +2762,11 @@ function applySavedStateObject(saved) {
           baseline: p.baseline || "",
           akar: p.akar || "",
           komitmen: p.komitmen || "",
-          target: p.target || ""
+          target: p.target || "",
+          pbdFileName: p.pbdFileName || "",
+          pbdRingkasan: p.pbdRingkasan || "",
+          pbdAkarMasalah: p.pbdAkarMasalah || "",
+          pbdRekomendasi: p.pbdRekomendasi || ""
         };
       });
     }
@@ -3378,10 +3415,15 @@ $("sekolahBinaan")?.addEventListener("input", () => {
 
 ["namaPengawas", "nipPengawas", "wilayahKerja", "tahunPelajaran", "tanggalDokumen",
  "progLatar", "instSekolah", "instNpsn", "instKepsek", "instTanggal", "instTahap", "instFokus",
- "instWawancara", "instAkarMasalah", "instRtl", "instRingkasan", "pbdRingkasan", "pbdAkarMasalah", "pbdRekomendasi"
+ "instWawancara", "instAkarMasalah", "instRtl", "instRingkasan"
 ].forEach(id => {
   $(id)?.addEventListener("input", () => saveCurrentData());
   $(id)?.addEventListener("change", () => saveCurrentData());
+});
+
+["pbdRingkasan", "pbdAkarMasalah", "pbdRekomendasi"].forEach(id => {
+  $(id)?.addEventListener("input", () => savePbdAnalysisFieldsToSelectedSchool());
+  $(id)?.addEventListener("change", () => savePbdAnalysisFieldsToSelectedSchool());
 });
 
 /* INISIALISASI */
