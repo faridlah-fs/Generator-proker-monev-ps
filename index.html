@@ -759,7 +759,7 @@ footer.app-footer {
     <div class="auth-form-panel">
       <div class="auth-tabs">
         <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthTab('login')">🔐 Masuk</button>
-        <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">📝 Daftar Kode Akses (NIK)</button>
+        <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">📝 Daftar Kode Akses (No. HP)</button>
       </div>
 
       <!-- TAB 1: LOGIN DENGAN NIP (AUTO-FILL KODE AKSES) -->
@@ -784,19 +784,19 @@ footer.app-footer {
         </button>
 
         <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:0.82rem;color:var(--muted);text-align:center">
-          Belum memiliki Kode Akses? <a href="javascript:void(0)" style="color:var(--blue);font-weight:700" onclick="switchAuthTab('register')">Daftarkan NIK Anda di sini (4 Karakter Acak)</a>
+          Belum memiliki Kode Akses? <a href="javascript:void(0)" style="color:var(--blue);font-weight:700" onclick="switchAuthTab('register')">Daftarkan Nomor HP Anda di sini (4 Karakter Acak)</a>
         </div>
       </div>
 
-      <!-- TAB 2: PENDAFTARAN IDENTITAS & GENERATE 4 KARAKTER ACAK DARI NIK -->
+      <!-- TAB 2: PENDAFTARAN IDENTITAS & GENERATE 4 KARAKTER ACAK DARI NOMOR HP -->
       <div class="auth-pane" id="authPaneRegister">
         <h2 style="margin:0 0 4px;color:var(--navy);font-size:1.1rem">Registrasi Identitas &amp; Kode Akses</h2>
-        <p class="hint" style="margin:0 0 10px">Masukkan NIK (16 digit) dan identitas Anda. Sistem akan mengacak <strong>4 karakter Kode Akses</strong> unik dari NIK Anda.</p>
+        <p class="hint" style="margin:0 0 10px">Masukkan Nomor HP dan identitas Anda. Sistem akan mengacak <strong>4 karakter Kode Akses</strong> unik dari Nomor HP Anda.</p>
 
         <div class="grid-2" style="gap:9px">
           <div class="field">
-            <label for="regNik">NIK Pengawas (16 Digit) *</label>
-            <input id="regNik" maxlength="16" inputmode="numeric" placeholder="Contoh: 3205015708750002" oninput="previewGeneratedCodeFromNik()">
+            <label for="regNoHp">Nomor HP / WhatsApp *</label>
+            <input id="regNoHp" maxlength="15" inputmode="tel" placeholder="Contoh: 081234567890" oninput="previewGeneratedCodeFromHp()">
           </div>
           <div class="field">
             <label for="regNip">NIP Pengawas *</label>
@@ -831,9 +831,9 @@ footer.app-footer {
         </div>
 
         <div class="code-display-box">
-          <div style="font-size:0.76rem;font-weight:700;color:var(--blue)">KODE AKSES 4 KARAKTER ACAK DARI NIK ANDA:</div>
+          <div style="font-size:0.76rem;font-weight:700;color:var(--blue)">KODE AKSES 4 KARAKTER ACAK DARI NOMOR HP ANDA:</div>
           <div class="code-chars" id="regGeneratedCodeDisplay">----</div>
-          <button type="button" class="btn btn-sec btn-sm" onclick="regenerateCodeFromNik()">🎲 Acak Ulang 4 Karakter dari NIK</button>
+          <button type="button" class="btn btn-sec btn-sm" onclick="regenerateCodeFromHp()">🎲 Acak Ulang 4 Karakter dari Nomor HP</button>
         </div>
 
         <button type="button" class="btn btn-green" id="btnRegisterSubmit" style="width:100%;justify-content:center;padding:10px;font-size:0.92rem" onclick="handleRegisterAndEnter()">
@@ -1289,26 +1289,26 @@ function getDataStorageKey() {
   return STORAGE_PREFIX + code;
 }
 
-/* SISTEM LOGIN (AUTO-FILL KODE DARI NIP) & REGISTRASI 4 KARAKTER ACAK DARI NIK */
-function generateRandom4FromNik(nikRaw) {
-  const cleanNik = String(nikRaw || "").replace(/\D/g, "");
-  if (cleanNik.length < 4) return "";
-  const chars = cleanNik.split("");
+/* SISTEM LOGIN (AUTO-FILL KODE DARI NIP) & REGISTRASI 4 KARAKTER ACAK DARI NOMOR HP */
+function generateRandom4FromDigits(rawDigits) {
+  const clean = String(rawDigits || "").replace(/\D/g, "");
+  if (clean.length < 4) return "";
+  const chars = clean.split("");
   const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let result = "";
   for (let i = 0; i < 3; i++) {
     result += chars[Math.floor(Math.random() * chars.length)];
   }
-  const nikSum = chars.reduce((acc, d) => acc + Number(d), 0);
-  result += alpha[(nikSum + Math.floor(Math.random() * alpha.length)) % alpha.length];
+  const sum = chars.reduce((acc, d) => acc + Number(d), 0);
+  result += alpha[(sum + Math.floor(Math.random() * alpha.length)) % alpha.length];
   return result.split("").sort(() => Math.random() - 0.5).join("");
 }
 
-function previewGeneratedCodeFromNik() {
-  const cleanNik = ($("regNik")?.value || "").replace(/\D/g, "");
-  if (cleanNik.length >= 4) {
+function previewGeneratedCodeFromHp() {
+  const cleanHp = ($("regNoHp")?.value || "").replace(/\D/g, "");
+  if (cleanHp.length >= 4) {
     if (!currentGeneratedCode || currentGeneratedCode.length !== 4) {
-      currentGeneratedCode = generateRandom4FromNik(cleanNik);
+      currentGeneratedCode = generateRandom4FromDigits(cleanHp);
     }
     if ($("regGeneratedCodeDisplay")) $("regGeneratedCodeDisplay").textContent = currentGeneratedCode;
   } else {
@@ -1317,14 +1317,14 @@ function previewGeneratedCodeFromNik() {
   }
 }
 
-function regenerateCodeFromNik() {
-  const nik = ($("regNik")?.value || "").replace(/\D/g, "");
-  if (nik.length < 4) {
-    showToast("Masukkan minimal 4 digit NIK terlebih dahulu.", "err");
-    $("regNik")?.focus();
+function regenerateCodeFromHp() {
+  const noHp = ($("regNoHp")?.value || "").replace(/\D/g, "");
+  if (noHp.length < 4) {
+    showToast("Masukkan minimal 4 digit Nomor HP terlebih dahulu.", "err");
+    $("regNoHp")?.focus();
     return;
   }
-  currentGeneratedCode = generateRandom4FromNik(nik);
+  currentGeneratedCode = generateRandom4FromDigits(noHp);
   if ($("regGeneratedCodeDisplay")) $("regGeneratedCodeDisplay").textContent = currentGeneratedCode;
 }
 
@@ -1393,16 +1393,16 @@ function applyAccountToIdentitasForm(akun) {
 }
 
 function handleRegisterAndEnter() {
-  const nik = ($("regNik")?.value || "").replace(/\D/g, "");
+  const noHp = ($("regNoHp")?.value || "").replace(/\D/g, "");
   const nama = ($("regNama")?.value || "").trim();
   const nip = ($("regNip")?.value || "").trim();
   const jabatan = $("regJabatan")?.value || "Pengawas Sekolah Ahli Madya";
   const jenjang = $("regJenjang")?.value || "SMP";
   const wilayah = ($("regWilayah")?.value || "Kabupaten Garut").trim();
 
-  if (nik.length < 8) {
-    showToast("Mohon masukkan NIK Pengawas dengan benar (minimal 8–16 digit angka).", "err");
-    $("regNik")?.focus();
+  if (noHp.length < 9) {
+    showToast("Mohon masukkan Nomor HP/WhatsApp dengan benar (minimal 9–15 digit angka).", "err");
+    $("regNoHp")?.focus();
     return;
   }
   if (!nama) {
@@ -1412,12 +1412,12 @@ function handleRegisterAndEnter() {
   }
 
   if (!currentGeneratedCode || currentGeneratedCode.length !== 4) {
-    currentGeneratedCode = generateRandom4FromNik(nik);
+    currentGeneratedCode = generateRandom4FromDigits(noHp);
   }
 
   const akun = {
     kodeAkses: currentGeneratedCode.toUpperCase(),
-    nik,
+    noHp,
     namaPengawas: nama,
     nipPengawas: nip,
     jabatanPengawas: jabatan,
@@ -1459,7 +1459,7 @@ function handleLoginWithCode() {
   } else {
     if (errBox) {
       errBox.style.color = "var(--red)";
-      errBox.textContent = "Kode Akses belum terdaftar di perangkat ini. Silakan daftarkan NIK Anda pada tab Daftar.";
+      errBox.textContent = "Kode Akses belum terdaftar di perangkat ini. Silakan daftarkan Nomor HP Anda pada tab Daftar.";
     }
   }
 }
