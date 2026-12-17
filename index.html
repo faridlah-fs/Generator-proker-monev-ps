@@ -1898,6 +1898,77 @@ const JADWAL_BY_PERIODE = {
   ]
 };
 
+/* TAMBAHAN: DIFERENSIASI MATRIKS JADWAL PER JABATAN (MUDA / MADYA / UTAMA) */
+const JADWAL_BY_JABATAN = {
+  "Pengawas Sekolah Ahli Muda": {
+    GANJIL: [
+      { bulan: "Juli", fokus: "Pemetaan teknis Rapor Pendidikan/PBD, penyelarasan RKT/RKAS operasional sekolah, dan kesepakatan komitmen perubahan kepala sekolah", metode: "Coaching individu & fasilitasi dialogis langsung", keluaran: "Profil Mutu Sekolah & Komitmen Perubahan (Lampiran A)" },
+      { bulan: "Agustus", fokus: "Pendampingan langsung (hands-on) penyusunan perangkat ajar Pembelajaran Mendalam & aktivasi rutin Kombel sekolah", metode: "Lokakarya mini praktis & mentoring guru/KS", keluaran: "Perangkat Ajar Pembelajaran Mendalam & Jadwal/Notula Kombel" },
+      { bulan: "September", fokus: "Observasi kelas langsung penerapan Pembelajaran Mendalam, umpan balik teknis supervisi akademik, dan monev tengah semester", metode: "Observasi kelas & refleksi pasca-observasi", keluaran: "Catatan Observasi Kelas & Tindak Lanjut Perbaikan Teknis" },
+      { bulan: "Oktober", fokus: "Pendampingan teknis penyusunan asesmen formatif/sumatif serta pemantauan pengelolaan kinerja GTK di satuan pendidikan", metode: "Telaah dokumen & coaching kelompok guru", keluaran: "Rekap Telaah Asesmen & Instrumen Pemantauan Kinerja GTK" },
+      { bulan: "November", fokus: "Pendampingan kesiapan teknis penilaian sumatif akhir semester & evaluasi keterlaksanaan program sekolah", metode: "Monitoring & evaluasi tematik lapangan", keluaran: "Berita Acara Monev & Rekomendasi Perbaikan Teknis" },
+      { bulan: "Desember", fokus: "Evaluasi capaian akhir Semester Ganjil sekolah binaan, refleksi pelaksanaan teknis, dan rekomendasi Semester Genap", metode: "Refleksi akhir & pelaporan berbasis bukti", keluaran: "Laporan Hasil Pendampingan Semester Ganjil per Sekolah" }
+    ],
+    GENAP: [
+      { bulan: "Januari", fokus: "Reviu hasil Semester Ganjil secara teknis, penyelarasan RKT/RKAS operasional sekolah, dan pembaruan komitmen perubahan kepala sekolah", metode: "Coaching individu & fasilitasi dialogis langsung", keluaran: "Profil Mutu Tingkat Sekolah & Komitmen Perubahan Semester Genap" },
+      { bulan: "Februari", fokus: "Pendampingan langsung (hands-on) penyusunan perangkat ajar Pembelajaran Mendalam & aktivasi rutin Kombel sekolah", metode: "Lokakarya mini praktis & mentoring guru/KS", keluaran: "Perangkat Ajar Pembelajaran Mendalam & Jadwal/Notula Kombel" },
+      { bulan: "Maret", fokus: "Observasi kelas langsung penerapan Pembelajaran Mendalam, umpan balik teknis supervisi akademik, dan monev tengah semester", metode: "Observasi kelas & refleksi pasca-observasi", keluaran: "Catatan Observasi Kelas & Rencana Tindak Lanjut Teknis" },
+      { bulan: "April", fokus: "Pendampingan teknis penyusunan asesmen formatif/sumatif akhir jenjang serta pemantauan pengelolaan kinerja GTK di sekolah", metode: "Telaah dokumen & coaching kelompok guru", keluaran: "Rekap Telaah Asesmen & Instrumen Pemantauan Kinerja GTK" },
+      { bulan: "Mei", fokus: "Pendampingan kesiapan teknis penilaian sumatif akhir tahun & persiapan SPMB/MPLS tingkat sekolah", metode: "Monitoring & evaluasi tematik lapangan", keluaran: "Berita Acara Monev Kesiapan Sumatif & SPMB/MPLS" },
+      { bulan: "Juni", fokus: "Evaluasi capaian akhir tahun pelajaran sekolah binaan, refleksi pelaksanaan pendampingan teknis, dan rekomendasi operasional tahun berikutnya", metode: "Refleksi akhir & pelaporan berbasis bukti", keluaran: "Laporan Hasil Pendampingan Semester Genap per Sekolah" }
+    ],
+    TAHUNAN: null
+  },
+  "Pengawas Sekolah Ahli Madya": {
+    GANJIL: [
+      { bulan: "Juli", fokus: "Analisis komparatif Rapor Pendidikan/PBD lintas sekolah binaan, penyelarasan RKT/RKAS berbasis akar masalah, dan komitmen strategis KS", metode: "Coaching strategis & FGD kepala sekolah", keluaran: "Peta Mutu Komparatif Lintas Sekolah & Komitmen Strategis" },
+      { bulan: "Agustus", fokus: "Penguatan kepemimpinan instruksional KS dalam mengorkestrasi Pembelajaran Mendalam & membangun ekosistem Kombel lintas sekolah/gugus", metode: "Fasilitasi dialogis berbasis data & benchmarking praktik baik", keluaran: "Peta Rencana Kombel Lintas Sekolah & Dokumentasi Praktik Baik" },
+      { bulan: "September", fokus: "Supervisi klinis tematik bersama KS, analisis pola kesulitan implementasi lintas kelas/sekolah, dan monev tengah semester berbasis data", metode: "Observasi sampel & refleksi analitis bersama tim manajemen sekolah", keluaran: "Laporan Analisis Tren Pembelajaran & Rekomendasi Sistemik Sekolah" },
+      { bulan: "Oktober", fokus: "Evaluasi kualitas asesmen formatif/sumatif lintas sekolah binaan & pendampingan peningkatan kualitas pengelolaan kinerja GTK", metode: "Telaah komparatif dokumen & coaching strategis kelompok KS", keluaran: "Ringkasan Mutu Asesmen Lintas Sekolah & Analisis Kesenjangan GTK" },
+      { bulan: "November", fokus: "Monev terpadu penjaminan mutu penilaian sumatif akhir semester & penyelarasan SPMI–SPME", metode: "Monitoring evaluasi tematik & verifikasi silang antar-sekolah", keluaran: "Laporan Penjaminan Mutu Sumatif & Rekomendasi Lintas Sekolah" },
+      { bulan: "Desember", fokus: "Evaluasi efektivitas program pendampingan lintas sekolah binaan & analisis dampak terhadap indikator mutu", metode: "Refleksi strategis & pelaporan analitis berbasis bukti", keluaran: "Laporan Evaluasi Kinerja Mutu Lintas Sekolah Semester Ganjil" }
+    ],
+    GENAP: [
+      { bulan: "Januari", fokus: "Analisis komparatif hasil Semester Ganjil lintas sekolah binaan, penyelarasan RKT/RKAS berbasis akar masalah, dan pembaruan komitmen strategis KS", metode: "Coaching strategis & FGD kepala sekolah", keluaran: "Peta Mutu Komparatif Lintas Sekolah & Komitmen Strategis" },
+      { bulan: "Februari", fokus: "Penguatan kepemimpinan instruksional KS dalam mengorkestrasi Pembelajaran Mendalam & membangun ekosistem Kombel lintas sekolah/gugus", metode: "Fasilitasi dialogis berbasis data & benchmarking praktik baik", keluaran: "Peta Rencana Kombel Lintas Sekolah & Dokumentasi Praktik Baik" },
+      { bulan: "Maret", fokus: "Supervisi klinis tematik bersama KS, analisis pola kesulitan implementasi lintas kelas/sekolah, dan monev tengah semester berbasis data", metode: "Observasi sampel & refleksi analitis bersama tim manajemen sekolah", keluaran: "Laporan Analisis Tren Pembelajaran & Rekomendasi Sistemik Sekolah" },
+      { bulan: "April", fokus: "Evaluasi kualitas asesmen akhir jenjang lintas sekolah binaan & pendampingan peningkatan kualitas pengelolaan kinerja GTK berbasis refleksi data", metode: "Telaah komparatif dokumen & coaching strategis kelompok KS", keluaran: "Ringkasan Mutu Asesmen Lintas Sekolah & Analisis Kesenjangan GTK" },
+      { bulan: "Mei", fokus: "Monev terpadu penjaminan mutu penilaian sumatif akhir tahun & validasi keselarasan SOP SPMB/MPLS dengan regulasi daerah", metode: "Monitoring evaluasi tematik & verifikasi silang antar-sekolah", keluaran: "Laporan Penjaminan Mutu Sumatif & Catatan Kepatuhan SPMB/MPLS" },
+      { bulan: "Juni", fokus: "Evaluasi efektivitas program pendampingan lintas sekolah binaan, analisis dampak indikator mutu, dan rekomendasi taktis tahun berikutnya", metode: "Refleksi strategis & pelaporan analitis berbasis bukti", keluaran: "Laporan Evaluasi Kinerja Mutu Lintas Sekolah Semester Genap" }
+    ],
+    TAHUNAN: null
+  },
+  "Pengawas Sekolah Ahli Utama": {
+    GANJIL: [
+      { bulan: "Juli", fokus: "Reviu makro capaian mutu wilayah binaan, evaluasi keselarasan perencanaan dengan kebijakan daerah, dan advokasi komitmen transformasi sistemik", metode: "Dialog kebijakan & fasilitasi strategis tingkat wilayah", keluaran: "Profil Tren Mutu Wilayah & Dokumen Arah Transformasi" },
+      { bulan: "Agustus", fokus: "Pengembangan model/prototipe Pembelajaran Mendalam & perancangan jejaring kolaborasi Kombel serta pembimbingan pengawas muda/madya", metode: "Lokakarya inovasi wilayah & peer-mentoring", keluaran: "Panduan/Model Praktik Baik Pembelajaran Mendalam & Jejaring Kombel" },
+      { bulan: "September", fokus: "Evaluasi tematik dampak implementasi Pembelajaran Mendalam tingkat wilayah melalui sampel strategis & validasi instrumen penjaminan mutu", metode: "Riset/evaluasi tematik makro & kajian bukti dampak", keluaran: "Naskah Evaluasi Tengah Semester Tingkat Wilayah" },
+      { bulan: "Oktober", fokus: "Analisis makro standar mutu asesmen & evaluasi sistem pengelolaan kinerja GTK sebagai masukan peningkatan kebijakan daerah", metode: "Audit mutu makro & diseminasi temuan strategis", keluaran: "Rekap Analisis Standar Mutu & Rekomendasi Sistem GTK" },
+      { bulan: "November", fokus: "Evaluasi kesiapan & mitigasi risiko pelaksanaan penilaian sumatif akhir semester tingkat wilayah/dinas", metode: "Monitoring kebijakan & koordinasi lintas pemangku kepentingan", keluaran: "Catatan Telaah Kebijakan & Laporan Mitigasi Risiko Wilayah" },
+      { bulan: "Desember", fokus: "Evaluasi dampak program pendidikan Semester Ganjil & perumusan rekomendasi kebijakan strategis bagi Dinas Pendidikan", metode: "Sintesis evaluasi & penyusunan naskah akademik/kebijakan", keluaran: "Policy Brief / Naskah Rekomendasi Strategis Kepengawasan" }
+    ],
+    GENAP: [
+      { bulan: "Januari", fokus: "Reviu makro capaian mutu wilayah binaan, evaluasi keselarasan perencanaan sekolah dengan kebijakan daerah, dan advokasi komitmen transformasi sistemik", metode: "Dialog kebijakan & fasilitasi strategis tingkat wilayah", keluaran: "Profil Tren Mutu Wilayah & Dokumen Arah Transformasi Semester Genap" },
+      { bulan: "Februari", fokus: "Pengembangan model/prototipe Pembelajaran Mendalam & perancangan jejaring kolaborasi Kombel serta penguatan peran pengawas muda/madya", metode: "Lokakarya inovasi wilayah & peer-mentoring", keluaran: "Panduan/Model Praktik Baik Pembelajaran Mendalam & Kerangka Kolaborasi" },
+      { bulan: "Maret", fokus: "Evaluasi tematik dampak implementasi Pembelajaran Mendalam tingkat wilayah melalui sampel strategis & validasi instrumen penjaminan mutu tengah semester", metode: "Riset/evaluasi tematik makro & kajian bukti dampak", keluaran: "Naskah Evaluasi Tengah Semester Tingkat Wilayah & Rekomendasi Strategi" },
+      { bulan: "April", fokus: "Analisis makro standar mutu asesmen akhir jenjang & evaluasi sistem pengelolaan kinerja GTK sebagai bahan masukan peningkatan kebijakan daerah", metode: "Audit mutu makro & diseminasi temuan strategis", keluaran: "Rekap Analisis Standar Mutu Asesmen & Rekomendasi Sistem GTK" },
+      { bulan: "Mei", fokus: "Evaluasi kesiapan & mitigasi risiko pelaksanaan penilaian sumatif akhir tahun serta pengawalan kebijakan SPMB/MPLS tingkat wilayah/dinas", metode: "Monitoring kebijakan & koordinasi lintas pemangku kepentingan", keluaran: "Catatan Telaah Kebijakan & Laporan Mitigasi Risiko SPMB/MPLS Wilayah" },
+      { bulan: "Juni", fokus: "Evaluasi dampak program pendidikan tahunan secara komprehensif & perumusan rekomendasi kebijakan strategis bagi Dinas Pendidikan", metode: "Sintesis evaluasi tahunan & penyusunan naskah akademik/kebijakan", keluaran: "Policy Brief / Naskah Rekomendasi Strategis Kepengawasan Tingkat Daerah" }
+    ],
+    TAHUNAN: null
+  }
+};
+
+function getJadwalByPeriodeAndJabatan(periodeVal, jabatanVal) {
+  const jab = jabatanVal || $("jabatanPengawas")?.value || "Pengawas Sekolah Ahli Madya";
+  const per = periodeVal || $("periode")?.value || "GENAP";
+  const byJab = JADWAL_BY_JABATAN[jab];
+  if (byJab && Array.isArray(byJab[per]) && byJab[per].length) {
+    return byJab[per];
+  }
+  return JADWAL_BY_PERIODE[per] || JADWAL_BY_PERIODE.GENAP;
+}
+
 function getPeriodeLabel(val) {
   if (val === "GANJIL") return "Semester Ganjil (Juli s.d. Desember)";
   if (val === "TAHUNAN") return "Satu Tahun Pelajaran (Juli s.d. Juni)";
@@ -1918,9 +1989,9 @@ function onPeriodeChange(resetJadwal = false) {
       ? "IV. Matriks Jadwal Pendampingan Tahunan (12 Bulan)"
       : `IV. Matriks Jadwal Pendampingan ${getPeriodeShortLabel(val)} (6 Bulan)`;
   }
-  if (resetJadwal && JADWAL_BY_PERIODE[val]) {
-    renderJadwalRows(JADWAL_BY_PERIODE[val]);
-    showToast(`Jadwal otomatis diselaraskan ke ${getPeriodeLabel(val)}.`, "info");
+  if (resetJadwal) {
+    renderJadwalRows(getJadwalByPeriodeAndJabatan(val, $("jabatanPengawas")?.value));
+    showToast(`Jadwal otomatis diselaraskan ke ${getPeriodeLabel(val)} (${$("jabatanPengawas")?.value}).`, "info");
   }
   saveCurrentData();
   if ($("sec-preview")?.classList.contains("active")) renderPreview(activeDocType);
@@ -3047,6 +3118,7 @@ function generateProgramAuto() {
   $("lampAAkar").value = profil.akar;
   $("lampAKomitmen").value = `Kepala sekolah berkomitmen menjalankan kepemimpinan pembelajaran, memastikan efektivitas TPMPS dalam siklus SPMP (SPMI+SPME), dan memfasilitasi pengembangan kompetensi guru.`;
   $("lampATarget").value = profil.targetDefault;
+  renderJadwalRows(getJadwalByPeriodeAndJabatan($("periode").value, jabatan));
   saveCurrentSchoolProfileField();
   showToast(`✨ Program otomatis disusun khusus sesuai peran ${jabatan} (SPMI + SPME)!`, "ok");
 }
@@ -3072,7 +3144,13 @@ function generateInstrumenAuto() {
       const aspek = tr.children[0]?.innerText || "";
       const ta = tr.querySelector("textarea");
       if (ta && !ta.value.trim()) {
-        ta.value = `Terverifikasi (${jabatan}) pada aspek ${aspek} (${pkgTitle}) melalui telaah dokumen SPMI–SPME, observasi lapangan, dan wawancara tahap ${$("instTahap").value}.`;
+        if (jabatan === "Pengawas Sekolah Ahli Muda") {
+          ta.value = `[Fokus Teknis/Operasional] Terverifikasi pada aspek ${aspek} (${pkgTitle}) melalui telaah dokumen perangkat ajar/SPMI dasar, observasi kelas langsung, dan umpan balik teknis tahap ${$("instTahap").value}.`;
+        } else if (jabatan === "Pengawas Sekolah Ahli Utama") {
+          ta.value = `[Fokus Makro/Sistemik] Terverifikasi pada aspek ${aspek} (${pkgTitle}) melalui kajian bukti dampak tingkat wilayah, validasi model inovasi SPMP (SPMI–SPME), dan perumusan bahan rekomendasi kebijakan tahap ${$("instTahap").value}.`;
+        } else {
+          ta.value = `[Fokus Strategis/Lintas Sekolah] Terverifikasi pada aspek ${aspek} (${pkgTitle}) melalui analisis komparatif data SPMI–SPME, supervisi klinis bersama KS, dan refleksi dampak kolaborasi lintas sekolah tahap ${$("instTahap").value}.`;
+        }
       }
     });
   });
