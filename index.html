@@ -14,15 +14,17 @@
   --navy-dark: #0d223d;
   --blue: #1f5c99;
   --teal: #0f766e;
-  --pale: #f0f5fa;
-  --bg: #f4f7fb;
-  --line: #d5e0ec;
-  --ink: #1e293b;
-  --muted: #5a6b7c;
-  --green: #15803d;
+  --indigo: #4338ca;
+  --sage: #15803d;
   --amber: #b45309;
   --red: #b91c1c;
   --purple: #6d28d9;
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --line: #cbd5e1;
+  --ink: #1e293b;
+  --muted: #5a6b7c;
   --sidebar-w: 275px;
 }
 
@@ -49,7 +51,7 @@ body {
   top: 0; bottom: 0; left: 0;
   z-index: 900;
   transition: transform 0.28s ease;
-  box-shadow: 4px 0 18px rgba(13, 34, 61, 0.16);
+  box-shadow: 4px 0 18px rgba(13, 34, 61, 0.18);
 }
 .sidebar-header {
   padding: 20px 18px 16px;
@@ -109,11 +111,11 @@ body {
   cursor: pointer;
   transition: all 0.16s;
 }
-.nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-item:hover { background: rgba(255,255,255,0.12); color: #fff; }
 .nav-item.active {
   background: #fff;
   color: var(--navy);
-  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
 }
 .sidebar-footer {
   padding: 12px 16px;
@@ -144,23 +146,23 @@ body {
 .main-hero-header {
   background: linear-gradient(125deg, #143258 0%, #1f5c99 65%, #0f766e 100%);
   color: #fff;
-  padding: 22px 24px;
+  padding: 20px 24px;
   border-bottom: 3px solid #0d223d;
   box-shadow: 0 4px 14px rgba(20, 50, 88, 0.14);
 }
 .main-hero-header h1 {
   margin: 0 0 4px;
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: 0.3px;
 }
 .main-hero-header p {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: #e0f2fe;
 }
 .topbar {
-  background: #fff;
+  background: #f8fafc;
   border-bottom: 1px solid var(--line);
   padding: 10px 22px;
   display: flex;
@@ -170,6 +172,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 800;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 .topbar-left {
   display: flex;
@@ -198,9 +201,9 @@ body {
   align-items: center;
 }
 .pill {
-  background: var(--pale);
+  background: #e2e8f0;
   color: var(--navy);
-  border: 1px solid #c6d7eb;
+  border: 1px solid #cbd5e1;
   padding: 3px 10px;
   border-radius: 99px;
   font-size: 0.76rem;
@@ -209,7 +212,7 @@ body {
 .pill.sync-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
 
 main {
-  padding: 20px 22px 44px;
+  padding: 20px 22px 48px;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
@@ -219,39 +222,103 @@ main {
 .view-section { display: none; }
 .view-section.active { display: block; }
 
+/* KARTU & HEADER BERWARNA TEDUH ELEGAN (PEMBEDA JUDUL & ISIAN) */
 .card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 10px rgba(20, 50, 88, 0.04);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px rgba(20, 50, 88, 0.06);
 }
-.card h2 {
-  margin: 0 0 14px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--line);
-  font-size: 1.08rem;
-  color: var(--navy);
+.card-header {
+  padding: 15px 22px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  border-bottom: 2px solid var(--line);
 }
-.card h3 {
-  margin: 16px 0 8px;
-  font-size: 0.96rem;
-  color: var(--blue);
+.card-header h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+  border: 0;
+  padding: 0;
 }
+.card-body {
+  padding: 20px 22px 22px;
+  background: #fcfdff;
+}
+
+/* Tema warna berbeda & teduh untuk tiap halaman */
+.card.theme-blue { border-color: #bfdbfe; }
+.card.theme-blue .card-header {
+  background: linear-gradient(120deg, #eff6ff 0%, #dbeafe 100%);
+  border-bottom-color: #93c5fd;
+  color: #1e3a8a;
+}
+.card.theme-blue .card-header h2 { color: #1e3a8a; }
+
+.card.theme-teal { border-color: #99f6e4; }
+.card.theme-teal .card-header {
+  background: linear-gradient(120deg, #f0fdfa 0%, #ccfbf1 100%);
+  border-bottom-color: #5eead4;
+  color: #115e59;
+}
+.card.theme-teal .card-header h2 { color: #115e59; }
+
+.card.theme-indigo { border-color: #c7d2fe; }
+.card.theme-indigo .card-header {
+  background: linear-gradient(120deg, #eef2ff 0%, #e0e7ff 100%);
+  border-bottom-color: #a5b4fc;
+  color: #312e81;
+}
+.card.theme-indigo .card-header h2 { color: #312e81; }
+
+.card.theme-sage { border-color: #bbf7d0; }
+.card.theme-sage .card-header {
+  background: linear-gradient(120deg, #f0fdf4 0%, #dcfce7 100%);
+  border-bottom-color: #86efac;
+  color: #14532d;
+}
+.card.theme-sage .card-header h2 { color: #14532d; }
+
+.card.theme-amber { border-color: #fde68a; }
+.card.theme-amber .card-header {
+  background: linear-gradient(120deg, #fffbeb 0%, #fef3c7 100%);
+  border-bottom-color: #fcd34d;
+  color: #78350f;
+}
+.card.theme-amber .card-header h2 { color: #78350f; }
+
+/* Sub-judul beraksen pita warna lembut di dalam card-body */
+.card-body h3 {
+  margin: 18px 0 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: #f1f5f9;
+  border-left: 4px solid var(--blue);
+  padding: 7px 12px;
+  border-radius: 0 7px 7px 0;
+}
+.card.theme-teal .card-body h3 { background: #f0fdfa; border-left-color: #0f766e; color: #115e59; }
+.card.theme-indigo .card-body h3 { background: #eef2ff; border-left-color: #4338ca; color: #312e81; }
+.card.theme-sage .card-body h3 { background: #f0fdf4; border-left-color: #15803d; color: #14532d; }
+.card.theme-amber .card-body h3 { background: #fffbeb; border-left-color: #b45309; color: #78350f; }
 
 .reg-banner {
   background: linear-gradient(90deg, #eff6ff, #f0fdfa);
-  border-left: 4px solid var(--blue);
+  border: 1px solid #bfdbfe;
+  border-left: 5px solid var(--blue);
   padding: 12px 15px;
-  border-radius: 8px;
+  border-radius: 9px;
   margin-bottom: 18px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
+  color: #1e293b;
 }
 .reg-banner strong { color: var(--navy); }
 
@@ -259,7 +326,7 @@ main {
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field.full { grid-column: 1 / -1; }
-label { font-weight: 600; font-size: 0.86rem; color: #334155; }
+label { font-weight: 600; font-size: 0.85rem; color: #334155; }
 input, select, textarea {
   width: 100%;
   padding: 8px 10px;
@@ -267,10 +334,12 @@ input, select, textarea {
   border-radius: 7px;
   font: inherit;
   color: var(--ink);
-  background: #fff;
+  background: #f8fafc;
+  transition: all 0.15s;
 }
 input:focus, select:focus, textarea:focus {
-  outline: 3px solid rgba(31, 92, 153, 0.16);
+  background: #ffffff;
+  outline: 3px solid rgba(31, 92, 153, 0.15);
   border-color: var(--blue);
 }
 textarea { min-height: 70px; resize: vertical; }
@@ -283,7 +352,7 @@ textarea { min-height: 70px; resize: vertical; }
   max-height: 210px;
   overflow-y: auto;
   padding: 6px;
-  background: #fafcff;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -298,14 +367,14 @@ textarea { min-height: 70px; resize: vertical; }
   font-weight: 400;
   cursor: pointer;
 }
-.check-row:hover { background: #edf4fc; }
-.check-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--blue); flex-shrink: 0; }
-.check-row.checked { background: #e6f0fb; font-weight: 600; color: var(--navy); }
+.check-row:hover { background: #e2e8f0; }
+.check-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--indigo); flex-shrink: 0; }
+.check-row.checked { background: #e0e7ff; font-weight: 600; color: #1e1b4b; }
 
 /* SCHOOL SELECTOR BAR (1 - 20 SEKOLAH) */
 .school-switcher-box {
-  background: #f0f6fc;
-  border: 1px solid #bfd7ef;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
   border-radius: 10px;
   padding: 14px;
   margin-bottom: 14px;
@@ -327,33 +396,33 @@ textarea { min-height: 70px; resize: vertical; }
   cursor: pointer;
   transition: all 0.14s;
 }
-.school-pill-btn:hover { background: #e2eefb; }
+.school-pill-btn:hover { background: #e0e7ff; }
 .school-pill-btn.has-data { border-color: #16a34a; background: #f0fdf4; color: #166534; }
 .school-pill-btn.active {
-  background: var(--navy);
+  background: #312e81;
   color: #fff;
-  border-color: var(--navy);
-  box-shadow: 0 2px 6px rgba(20,50,88,0.22);
+  border-color: #312e81;
+  box-shadow: 0 2px 6px rgba(49,46,129,0.22);
 }
 
 /* UPLOAD DROPZONE PBD */
 .upload-box {
-  border: 2px dashed #60a5fa;
-  background: #f8fbff;
+  border: 2px dashed #14b8a6;
+  background: #f0fdfa;
   border-radius: 10px;
   padding: 18px;
   text-align: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 /* KARTU MULTI-PAKET MONEV */
 .monev-pkg-card {
-  border: 1.5px solid #bfd7ef;
-  background: #fbfdff;
+  border: 1.5px solid #86efac;
+  background: #f7fef9;
   border-radius: 10px;
   padding: 14px 16px;
   margin-bottom: 14px;
-  box-shadow: 0 2px 6px rgba(20, 50, 88, 0.04);
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.05);
 }
 .monev-pkg-head {
   display: flex;
@@ -363,22 +432,22 @@ textarea { min-height: 70px; resize: vertical; }
   gap: 8px;
   padding-bottom: 8px;
   margin-bottom: 10px;
-  border-bottom: 1px dashed #cbd5e1;
+  border-bottom: 1px dashed #86efac;
 }
 .evidence-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  background: #f0f7ff;
-  border: 1px solid #cfe0f5;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
   border-radius: 8px;
   padding: 8px 10px;
   margin-top: 8px;
 }
 
 /* BUTTONS */
-.btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 button.btn, label.btn {
   border: 0;
   border-radius: 7px;
@@ -396,7 +465,7 @@ button.btn:hover, label.btn:hover { filter: brightness(1.08); }
 button.btn:active { transform: translateY(1px); }
 button.btn:disabled { opacity: 0.6; cursor: wait; }
 .btn-ai { background: var(--purple) !important; }
-.btn-green { background: var(--green) !important; }
+.btn-green { background: var(--sage) !important; }
 .btn-teal { background: var(--teal) !important; }
 .btn-amber { background: var(--amber) !important; }
 .btn-red { background: var(--red) !important; }
@@ -404,7 +473,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; }
 .btn-sm { padding: 5px 9px !important; font-size: 0.78rem !important; }
 
 /* TABLES */
-.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 table.data-table { width: 100%; border-collapse: collapse; min-width: 820px; }
 table.data-table th, table.data-table td {
   border-bottom: 1px solid var(--line);
@@ -414,10 +483,13 @@ table.data-table th, table.data-table td {
   text-align: left;
   font-size: 0.84rem;
 }
-table.data-table th { background: #eaf1f8; color: var(--navy); font-weight: 700; }
+table.data-table th { background: #e2e8f0; color: var(--navy); font-weight: 700; }
+.card.theme-indigo table.data-table th { background: #e0e7ff; color: #312e81; }
+.card.theme-sage table.data-table th { background: #dcfce7; color: #14532d; }
 table.data-table td input, table.data-table td select, table.data-table td textarea {
   padding: 6px 7px;
   font-size: 0.82rem;
+  background: #ffffff;
 }
 
 /* FLOATING DRAGGABLE MENU */
@@ -495,11 +567,12 @@ table.data-table td input, table.data-table td select, table.data-table td texta
   background: #fff;
   border: 1px solid #cbd5e1;
   padding: 24px 28px;
-  border-radius: 8px;
+  border-radius: 10px;
   color: #111;
   font-family: "Times New Roman", Times, serif;
   font-size: 11pt;
   line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 .paper-header {
   text-align: center;
@@ -648,7 +721,7 @@ footer.app-footer {
 }
 .auth-form-panel {
   padding: 30px 30px 26px;
-  background: #ffffff;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -657,7 +730,7 @@ footer.app-footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  background: #f1f5f9;
+  background: #e2e8f0;
   padding: 5px;
   border-radius: 10px;
   margin-bottom: 18px;
@@ -705,6 +778,7 @@ footer.app-footer {
   text-transform: uppercase;
   padding: 11px !important;
   border: 2px solid #93c5fd !important;
+  background: #fff !important;
 }
 
 @media (max-width: 960px) {
@@ -729,7 +803,7 @@ footer.app-footer {
   .view-section { display: none !important; }
   #sec-preview { display: block !important; }
   .card { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-  .paper-sheet { border: 0 !important; padding: 0 !important; font-size: 10.5pt !important; }
+  .paper-sheet { border: 0 !important; padding: 0 !important; font-size: 10.5pt !important; box-shadow: none !important; }
   .paper-table { font-size: 9.5pt !important; page-break-inside: auto; }
   .paper-table tr { page-break-inside: avoid; break-inside: avoid; }
   .paper-table th { background: #e8eef5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -784,7 +858,7 @@ footer.app-footer {
           🚀 Masuk ke Aplikasi Kepengawasan
         </button>
 
-        <div style="margin-top:12px;padding:9px 11px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;color:#475569;line-height:1.45">
+        <div style="margin-top:12px;padding:9px 11px;background:#eef2f7;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;color:#475569;line-height:1.45">
           <strong>Info Data &amp; Unduhan:</strong> Data tersimpan pribadi di perangkat Anda (tanpa server pusat). Gunakan fitur <strong>Ekspor Backup (.json)</strong> jika ingin memindahkan data ke laptop/HP lain. Untuk hasil unduhan <code>.docx</code> &amp; <code>.pdf</code> terbaik, buka tautan ini di <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong>.
         </div>
 
@@ -903,11 +977,11 @@ footer.app-footer {
       <strong>Landasan Regulasi Mutakhir:</strong> Permendikdasmen No. 21 Tahun 2026 (SPMP: SPMI &amp; SPME), Permendikdasmen No. 26 Tahun 2025 (Standar Pengelolaan), Permendikdasmen No. 1 Tahun 2026 (Standar Proses), Permendikdasmen No. 13 Tahun 2025 (Pembelajaran Mendalam &amp; 8 Dimensi Profil Lulusan), Perdirjen GTK No. 4831/2023 (Peran Pengawas Pendamping), serta Kepmendikdasmen No. 271/O/2025.
     </div>
 
-    <!-- BAGIAN 1: IDENTITAS PENGAWAS -->
+    <!-- BAGIAN 1: IDENTITAS PENGAWAS (TEMA: SOFT ROYAL BLUE) -->
     <section id="sec-identitas" class="view-section active">
-      <div class="card">
-        <h2>
-          <span>1. Identitas Pengawas Sekolah &amp; Wilayah Binaan</span>
+      <div class="card theme-blue">
+        <div class="card-header">
+          <h2>1. Identitas Pengawas Sekolah &amp; Wilayah Binaan</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-sec btn-sm" onclick="exportBackupJSON()">📤 Ekspor Backup (.json)</button>
             <label class="btn btn-sec btn-sm" style="margin:0;cursor:pointer">
@@ -915,332 +989,339 @@ footer.app-footer {
               <input type="file" accept=".json" style="display:none" onchange="importBackupJSON(this)">
             </label>
           </div>
-        </h2>
-
-        <div class="grid-3">
-          <div class="field">
-            <label for="namaPengawas">Nama Lengkap &amp; Gelar Pengawas *</label>
-            <input id="namaPengawas" placeholder="Contoh: Ida Faridlah Sulaeman, M.Ag.">
-            <span class="hint">Digunakan otomatis untuk penamaan file unduhan.</span>
-          </div>
-          <div class="field">
-            <label for="nipPengawas">NIP Pengawas</label>
-            <input id="nipPengawas" placeholder="Contoh: 197508172005012004">
-          </div>
-          <div class="field">
-            <label for="jabatanPengawas">Jenjang Jabatan Fungsional Pengawas *</label>
-            <select id="jabatanPengawas">
-              <option value="Pengawas Sekolah Ahli Muda">Pengawas Sekolah Ahli Muda</option>
-              <option value="Pengawas Sekolah Ahli Madya" selected>Pengawas Sekolah Ahli Madya</option>
-              <option value="Pengawas Sekolah Ahli Utama">Pengawas Sekolah Ahli Utama</option>
-            </select>
-            <span class="hint">Menentukan kedalaman isi program &amp; monev otomatis.</span>
-          </div>
-          <div class="field">
-            <label for="jenjangPendidikan">Jenjang Satuan Pendidikan Binaan *</label>
-            <select id="jenjangPendidikan">
-              <option value="PAUD">PAUD (TK / KB / TPA / SPS)</option>
-              <option value="SD">Sekolah Dasar (SD)</option>
-              <option value="SMP" selected>Sekolah Menengah Pertama (SMP)</option>
-              <option value="SMA">Sekolah Menengah Atas (SMA)</option>
-              <option value="SMK">Sekolah Menengah Kejuruan (SMK)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="wilayahKerja">Wilayah Kerja (Kabupaten/Kota/Cabdis) *</label>
-            <input id="wilayahKerja" placeholder="Contoh: Kabupaten Garut">
-          </div>
-          <div class="field">
-            <label for="tahunPelajaran">Tahun Pelajaran *</label>
-            <input id="tahunPelajaran" value="2026/2027">
-          </div>
-          <div class="field">
-            <label for="periode">Periode Program Pendampingan *</label>
-            <select id="periode" onchange="onPeriodeChange(true)">
-              <option value="GANJIL">Semester Ganjil (Juli s.d. Desember)</option>
-              <option value="GENAP" selected>Semester Genap (Januari s.d. Juni)</option>
-              <option value="TAHUNAN">Satu Tahun Pelajaran (Juli s.d. Juni)</option>
-            </select>
-            <span class="hint">Menyelaraskan jadwal 6/12 bulan &amp; judul dokumen.</span>
-          </div>
-          <div class="field">
-            <label for="tanggalDokumen">Tempat &amp; Tanggal Pengesahan</label>
-            <input id="tanggalDokumen" placeholder="Contoh: Garut, 15 Januari 2027">
-          </div>
-          <div class="field full">
-            <label for="sekolahBinaan">Daftar Satuan Pendidikan Binaan (Maksimal 20 Sekolah) * <span class="hint">(Satu sekolah per baris — otomatis mengisi pilihan pada Analisis PBD, Program Pendampingan &amp; Instrumen Monev, serta terisi otomatis saat mengunggah file Rapor PBD Excel)</span></label>
-            <textarea id="sekolahBinaan" rows="5" placeholder="SMP Negeri 1 Tarogong Kidul (20209123)&#10;SMP Negeri 2 Garut&#10;SMP Swasta ..."></textarea>
-          </div>
         </div>
-        <div class="btn-group">
-          <button type="button" class="btn btn-ai" onclick="navigateTo('sec-pbd')">Lanjut ke Analisis Rapor PBD ➔</button>
-          <button type="button" class="btn btn-green" onclick="navigateTo('sec-program')">Lanjut ke Program Pendampingan ➔</button>
-          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
-          <button type="button" class="btn btn-red" onclick="openResetModal()">🔄 Reset / Sesi Baru</button>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="field">
+              <label for="namaPengawas">Nama Lengkap &amp; Gelar Pengawas *</label>
+              <input id="namaPengawas" placeholder="Contoh: Ida Faridlah Sulaeman, M.Ag.">
+              <span class="hint">Digunakan otomatis untuk penamaan file unduhan.</span>
+            </div>
+            <div class="field">
+              <label for="nipPengawas">NIP Pengawas</label>
+              <input id="nipPengawas" placeholder="Contoh: 197508172005012004">
+            </div>
+            <div class="field">
+              <label for="jabatanPengawas">Jenjang Jabatan Fungsional Pengawas *</label>
+              <select id="jabatanPengawas">
+                <option value="Pengawas Sekolah Ahli Muda">Pengawas Sekolah Ahli Muda</option>
+                <option value="Pengawas Sekolah Ahli Madya" selected>Pengawas Sekolah Ahli Madya</option>
+                <option value="Pengawas Sekolah Ahli Utama">Pengawas Sekolah Ahli Utama</option>
+              </select>
+              <span class="hint">Menentukan kedalaman isi program &amp; monev otomatis.</span>
+            </div>
+            <div class="field">
+              <label for="jenjangPendidikan">Jenjang Satuan Pendidikan Binaan *</label>
+              <select id="jenjangPendidikan">
+                <option value="PAUD">PAUD (TK / KB / TPA / SPS)</option>
+                <option value="SD">Sekolah Dasar (SD)</option>
+                <option value="SMP" selected>Sekolah Menengah Pertama (SMP)</option>
+                <option value="SMA">Sekolah Menengah Atas (SMA)</option>
+                <option value="SMK">Sekolah Menengah Kejuruan (SMK)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wilayahKerja">Wilayah Kerja (Kabupaten/Kota/Cabdis) *</label>
+              <input id="wilayahKerja" placeholder="Contoh: Kabupaten Garut">
+            </div>
+            <div class="field">
+              <label for="tahunPelajaran">Tahun Pelajaran *</label>
+              <input id="tahunPelajaran" value="2026/2027">
+            </div>
+            <div class="field">
+              <label for="periode">Periode Program Pendampingan *</label>
+              <select id="periode" onchange="onPeriodeChange(true)">
+                <option value="GANJIL">Semester Ganjil (Juli s.d. Desember)</option>
+                <option value="GENAP" selected>Semester Genap (Januari s.d. Juni)</option>
+                <option value="TAHUNAN">Satu Tahun Pelajaran (Juli s.d. Juni)</option>
+              </select>
+              <span class="hint">Menyelaraskan jadwal 6/12 bulan &amp; judul dokumen.</span>
+            </div>
+            <div class="field">
+              <label for="tanggalDokumen">Tempat &amp; Tanggal Pengesahan</label>
+              <input id="tanggalDokumen" placeholder="Contoh: Garut, 15 Januari 2027">
+            </div>
+            <div class="field full">
+              <label for="sekolahBinaan">Daftar Satuan Pendidikan Binaan (Maksimal 20 Sekolah) * <span class="hint">(Satu sekolah per baris — otomatis mengisi pilihan pada Analisis PBD, Program Pendampingan &amp; Instrumen Monev, serta terisi otomatis saat mengunggah file Rapor PBD Excel)</span></label>
+              <textarea id="sekolahBinaan" rows="5" placeholder="SMP Negeri 1 Tarogong Kidul (20209123)&#10;SMP Negeri 2 Garut&#10;SMP Swasta ..."></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-ai" onclick="navigateTo('sec-pbd')">Lanjut ke Analisis Rapor PBD ➔</button>
+            <button type="button" class="btn btn-green" onclick="navigateTo('sec-program')">Lanjut ke Program Pendampingan ➔</button>
+            <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+            <button type="button" class="btn btn-red" onclick="openResetModal()">🔄 Reset / Sesi Baru</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- BAGIAN 2: UNGGAH & ANALISIS RAPOR PBD (.XLSX) -->
+    <!-- BAGIAN 2: UNGGAH & ANALISIS RAPOR PBD (.XLSX) (TEMA: SOFT TEAL) -->
     <section id="sec-pbd" class="view-section">
-      <div class="card">
-        <h2>
-          <span>2. Unggah &amp; Analisis Rapor Pendidikan / Rekomendasi PBD (.xlsx)</span>
+      <div class="card theme-teal">
+        <div class="card-header">
+          <h2>2. Unggah &amp; Analisis Rapor Pendidikan / Rekomendasi PBD (.xlsx)</h2>
           <button type="button" class="btn btn-ai btn-sm" id="btnAiPbd" onclick="analyzePbdData()">✨ Analisis Ulang Otomatis</button>
-        </h2>
-        <div class="upload-box">
-          <p style="margin:0 0 8px;font-weight:700;color:var(--navy)">Unggah File Unduhan Rapor Pendidikan / Lembar Rekomendasi PBD (.xlsx / .xls)</p>
-          <p class="hint" style="margin:0 0 12px">Sistem otomatis membaca Nama Sekolah &amp; NPSN dari file Excel, memasukkannya ke Daftar Sekolah Binaan pada Identitas, dan merumuskan analisis indikator serta rekomendasi pendampingan.</p>
-          <input type="file" id="pbdExcelFile" accept=".xlsx,.xls" style="max-width:440px;margin:0 auto;display:block">
-          <div id="pbdFileStatus" class="hint" style="margin-top:8px;font-weight:600;color:var(--blue)">Belum ada file Rapor PBD yang diunggah.</div>
         </div>
+        <div class="card-body">
+          <div class="upload-box">
+            <p style="margin:0 0 8px;font-weight:700;color:#115e59">Unggah File Unduhan Rapor Pendidikan / Lembar Rekomendasi PBD (.xlsx / .xls)</p>
+            <p class="hint" style="margin:0 0 12px">Sistem otomatis membaca Nama Sekolah &amp; NPSN dari file Excel, memasukkannya ke Daftar Sekolah Binaan pada Identitas, dan merumuskan analisis indikator serta rekomendasi pendampingan.</p>
+            <input type="file" id="pbdExcelFile" accept=".xlsx,.xls" style="max-width:440px;margin:0 auto;display:block;background:#fff">
+            <div id="pbdFileStatus" class="hint" style="margin-top:8px;font-weight:600;color:#0f766e">Belum ada file Rapor PBD yang diunggah.</div>
+          </div>
 
-        <div class="grid-3">
-          <div class="field">
-            <label for="pbdTargetSchoolSelect">Pilih Daftar Sekolah Binaan (1–20)</label>
-            <select id="pbdTargetSchoolSelect" onchange="onSelectPbdTargetSchool(Number(this.value))"></select>
+          <div class="grid-3">
+            <div class="field">
+              <label for="pbdTargetSchoolSelect">Pilih Daftar Sekolah Binaan (1–20)</label>
+              <select id="pbdTargetSchoolSelect" onchange="onSelectPbdTargetSchool(Number(this.value))"></select>
+            </div>
+            <div class="field">
+              <label for="pbdSchoolName">Nama Satuan Pendidikan</label>
+              <input id="pbdSchoolName" placeholder="Otomatis terisi dari Identitas / Excel" oninput="onEditPbdIdentityFields()">
+            </div>
+            <div class="field">
+              <label for="pbdSchoolNpsn">NPSN Satuan Pendidikan</label>
+              <input id="pbdSchoolNpsn" placeholder="8 digit NPSN (Otomatis dari Excel)" oninput="onEditPbdIdentityFields()">
+            </div>
+            <div class="field full">
+              <label for="pbdRingkasan">Hasil Pencermatan: Ringkasan Indikator Prioritas Rapor Pendidikan</label>
+              <textarea id="pbdRingkasan" rows="3" placeholder="Ringkasan capaian Literasi, Numerasi, Karakter, Kualitas Pembelajaran, Iklim Keamanan & Kebinekaan akan muncul otomatis di sini..."></textarea>
+            </div>
+            <div class="field">
+              <label for="pbdAkarMasalah">Hasil Pencermatan: Akar Masalah Teridentifikasi</label>
+              <textarea id="pbdAkarMasalah" rows="3" placeholder="Analisis akar masalah berdasarkan indikator level 2 Rapor Pendidikan..."></textarea>
+            </div>
+            <div class="field">
+              <label for="pbdRekomendasi">Hasil Pencermatan: Rekomendasi Strategi Pendampingan</label>
+              <textarea id="pbdRekomendasi" rows="3" placeholder="Strategi pendampingan asimetris yang direkomendasikan untuk pengawas..."></textarea>
+            </div>
           </div>
-          <div class="field">
-            <label for="pbdSchoolName">Nama Satuan Pendidikan</label>
-            <input id="pbdSchoolName" placeholder="Otomatis terisi dari Identitas / Excel" oninput="onEditPbdIdentityFields()">
-          </div>
-          <div class="field">
-            <label for="pbdSchoolNpsn">NPSN Satuan Pendidikan</label>
-            <input id="pbdSchoolNpsn" placeholder="8 digit NPSN (Otomatis dari Excel)" oninput="onEditPbdIdentityFields()">
-          </div>
-          <div class="field full">
-            <label for="pbdRingkasan">Hasil Pencermatan: Ringkasan Indikator Prioritas Rapor Pendidikan</label>
-            <textarea id="pbdRingkasan" rows="3" placeholder="Ringkasan capaian Literasi, Numerasi, Karakter, Kualitas Pembelajaran, Iklim Keamanan & Kebinekaan akan muncul otomatis di sini..."></textarea>
-          </div>
-          <div class="field">
-            <label for="pbdAkarMasalah">Hasil Pencermatan: Akar Masalah Teridentifikasi</label>
-            <textarea id="pbdAkarMasalah" rows="3" placeholder="Analisis akar masalah berdasarkan indikator level 2 Rapor Pendidikan..."></textarea>
-          </div>
-          <div class="field">
-            <label for="pbdRekomendasi">Hasil Pencermatan: Rekomendasi Strategi Pendampingan</label>
-            <textarea id="pbdRekomendasi" rows="3" placeholder="Strategi pendampingan asimetris yang direkomendasikan untuk pengawas..."></textarea>
-          </div>
-        </div>
 
-        <div class="btn-group">
-          <button type="button" class="btn btn-green" onclick="applyPbdToSchoolProfile()">📥 Salin Hasil Analisis ke Profil Sekolah Terpilih (Lampiran A)</button>
-          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-green" onclick="applyPbdToSchoolProfile()">📥 Salin Hasil Analisis ke Profil Sekolah Terpilih (Lampiran A)</button>
+            <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- BAGIAN 3: PROGRAM PENDAMPINGAN & PENGAWASAN -->
+    <!-- BAGIAN 3: PROGRAM PENDAMPINGAN & PENGAWASAN (TEMA: SOFT INDIGO) -->
     <section id="sec-program" class="view-section">
-      <div class="card">
-        <h2>
-          <span>3. Program Pendampingan &amp; Pengawasan</span>
+      <div class="card theme-indigo">
+        <div class="card-header">
+          <h2>3. Program Pendampingan &amp; Pengawasan</h2>
           <button type="button" class="btn btn-ai btn-sm" id="btnAiProgram" onclick="generateProgramAuto()">✨ Susun Otomatis Program</button>
-        </h2>
-
-        <div class="field">
-          <label for="progLatar">I. Latar Belakang &amp; Peran Pendampingan Profesional (SPMI + SPME)</label>
-          <textarea id="progLatar" rows="4"></textarea>
         </div>
-
-        <div class="grid-2" style="margin-top:12px">
+        <div class="card-body">
           <div class="field">
-            <label>II. Tujuan Pendampingan (Pilih Sesuai Kebutuhan)</label>
-            <div class="check-box-list" id="progTujuanList"></div>
+            <label for="progLatar">I. Latar Belakang &amp; Peran Pendampingan Profesional (SPMI + SPME)</label>
+            <textarea id="progLatar" rows="4"></textarea>
           </div>
-          <div class="field">
-            <label>III. Program Prioritas Pendampingan (8 Fokus Utama)</label>
-            <div class="check-box-list" id="progPrioritasList"></div>
-          </div>
-        </div>
 
-        <h3 id="headingJadwal">IV. Matriks Jadwal Pendampingan (Otomatis Sesuai Periode)</h3>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th style="width:13%">Bulan</th>
-                <th style="width:32%">Fokus Kegiatan Pendampingan</th>
-                <th style="width:25%">Metode Pendampingan</th>
-                <th style="width:30%">Keluaran Minimum / Bukti</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyJadwal"></tbody>
-          </table>
-        </div>
-
-        <h3>V. Lampiran A: Profil Mutu &amp; Komitmen Perubahan Per Sekolah Binaan (1–20 Sekolah)</h3>
-        <div class="school-switcher-box">
-          <div class="grid-2" style="align-items:end">
+          <div class="grid-2" style="margin-top:12px">
             <div class="field">
-              <label for="activeSchoolSelector">Pilih Slot Sekolah Binaan yang Dikerjakan <span class="pill" id="lblActiveSchoolBadge">Sekolah ke-1</span></label>
-              <select id="activeSchoolSelector" onchange="switchActiveSchoolProfile(Number(this.value))"></select>
+              <label>II. Tujuan Pendampingan (Pilih Sesuai Kebutuhan)</label>
+              <div class="check-box-list" id="progTujuanList"></div>
             </div>
             <div class="field">
-              <span class="hint">Klik nomor sekolah di bawah untuk berpindah antar-sekolah binaan. Data tersimpan terpisah per sekolah dan tercetak berurutan ke bawah.</span>
+              <label>III. Program Prioritas Pendampingan (8 Fokus Utama)</label>
+              <div class="check-box-list" id="progPrioritasList"></div>
             </div>
           </div>
-          <div class="school-pills" id="schoolPillsContainer"></div>
-        </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="lampASekolah">Nama Sekolah &amp; NPSN</label>
-            <input id="lampASekolah" placeholder="Contoh: SMPN 1 Tarogong Kidul (20209123)" oninput="saveCurrentSchoolProfileField()">
+          <h3 id="headingJadwal">IV. Matriks Jadwal Pendampingan (Otomatis Sesuai Periode)</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:13%">Bulan</th>
+                  <th style="width:32%">Fokus Kegiatan Pendampingan</th>
+                  <th style="width:25%">Metode Pendampingan</th>
+                  <th style="width:30%">Keluaran Minimum / Bukti</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyJadwal"></tbody>
+            </table>
           </div>
-          <div class="field">
-            <label for="lampAPrioritas">Prioritas Mutu yang Dipilih</label>
-            <input id="lampAPrioritas" placeholder="Contoh: Penguatan Numerasi &amp; Pembelajaran Mendalam" oninput="saveCurrentSchoolProfileField()">
-          </div>
-          <div class="field">
-            <label for="lampABaseline">Sumber Data &amp; Baseline Rapor Pendidikan (SPMI/SPME)</label>
-            <textarea id="lampABaseline" rows="3" placeholder="Tuliskan capaian awal Rapor Pendidikan / akreditasi / data internal..." oninput="saveCurrentSchoolProfileField()"></textarea>
-          </div>
-          <div class="field">
-            <label for="lampAAkar">Akar Masalah yang Telah Divalidasi</label>
-            <textarea id="lampAAkar" rows="3" placeholder="Tuliskan akar masalah hasil validasi bersama kepala sekolah..." oninput="saveCurrentSchoolProfileField()"></textarea>
-          </div>
-          <div class="field">
-            <label for="lampAKomitmen">Komitmen Perubahan Kepala Sekolah</label>
-            <textarea id="lampAKomitmen" rows="3" placeholder="Komitmen kepemimpinan pembelajaran dan dukungan sumber daya..." oninput="saveCurrentSchoolProfileField()"></textarea>
-          </div>
-          <div class="field">
-            <label for="lampATarget">Target Semester, Indikator &amp; Bukti</label>
-            <textarea id="lampATarget" rows="3" placeholder="Target perubahan terukur hingga akhir semester..." oninput="saveCurrentSchoolProfileField()"></textarea>
-          </div>
-        </div>
 
-        <h3>VI. Lampiran B: Log Catatan Pendampingan &amp; Bukti Fisik</h3>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th style="width:15%">Tanggal &amp; Fokus</th>
-                <th style="width:22%">Bukti / Temuan Faktual</th>
-                <th style="width:20%">Refleksi / Analisis</th>
-                <th style="width:19%">Kesepakatan, PIC &amp; Tenggat</th>
-                <th style="width:17%">Link / Nama Bukti</th>
-                <th style="width:7%">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyCatatan"></tbody>
-          </table>
-        </div>
-        <div class="btn-group">
-          <button type="button" class="btn btn-sec btn-sm" onclick="addCatatanRow()">＋ Tambah Baris Catatan</button>
-          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
-          <button type="button" class="btn btn-green" onclick="openPreview('PROGRAM')">🖨️ Pratinjau &amp; Unduh Program</button>
+          <h3>V. Lampiran A: Profil Mutu &amp; Komitmen Perubahan Per Sekolah Binaan (1–20 Sekolah)</h3>
+          <div class="school-switcher-box">
+            <div class="grid-2" style="align-items:end">
+              <div class="field">
+                <label for="activeSchoolSelector">Pilih Slot Sekolah Binaan yang Dikerjakan <span class="pill" id="lblActiveSchoolBadge">Sekolah ke-1</span></label>
+                <select id="activeSchoolSelector" onchange="switchActiveSchoolProfile(Number(this.value))" style="background:#fff"></select>
+              </div>
+              <div class="field">
+                <span class="hint">Klik nomor sekolah di bawah untuk berpindah antar-sekolah binaan. Data tersimpan terpisah per sekolah dan tercetak berurutan ke bawah.</span>
+              </div>
+            </div>
+            <div class="school-pills" id="schoolPillsContainer"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="lampASekolah">Nama Sekolah &amp; NPSN</label>
+              <input id="lampASekolah" placeholder="Contoh: SMPN 1 Tarogong Kidul (20209123)" oninput="saveCurrentSchoolProfileField()">
+            </div>
+            <div class="field">
+              <label for="lampAPrioritas">Prioritas Mutu yang Dipilih</label>
+              <input id="lampAPrioritas" placeholder="Contoh: Penguatan Numerasi &amp; Pembelajaran Mendalam" oninput="saveCurrentSchoolProfileField()">
+            </div>
+            <div class="field">
+              <label for="lampABaseline">Sumber Data &amp; Baseline Rapor Pendidikan (SPMI/SPME)</label>
+              <textarea id="lampABaseline" rows="3" placeholder="Tuliskan capaian awal Rapor Pendidikan / akreditasi / data internal..." oninput="saveCurrentSchoolProfileField()"></textarea>
+            </div>
+            <div class="field">
+              <label for="lampAAkar">Akar Masalah yang Telah Divalidasi</label>
+              <textarea id="lampAAkar" rows="3" placeholder="Tuliskan akar masalah hasil validasi bersama kepala sekolah..." oninput="saveCurrentSchoolProfileField()"></textarea>
+            </div>
+            <div class="field">
+              <label for="lampAKomitmen">Komitmen Perubahan Kepala Sekolah</label>
+              <textarea id="lampAKomitmen" rows="3" placeholder="Komitmen kepemimpinan pembelajaran dan dukungan sumber daya..." oninput="saveCurrentSchoolProfileField()"></textarea>
+            </div>
+            <div class="field">
+              <label for="lampATarget">Target Semester, Indikator &amp; Bukti</label>
+              <textarea id="lampATarget" rows="3" placeholder="Target perubahan terukur hingga akhir semester..." oninput="saveCurrentSchoolProfileField()"></textarea>
+            </div>
+          </div>
+
+          <h3>VI. Lampiran B: Log Catatan Pendampingan &amp; Bukti Fisik</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:15%">Tanggal &amp; Fokus</th>
+                  <th style="width:22%">Bukti / Temuan Faktual</th>
+                  <th style="width:20%">Refleksi / Analisis</th>
+                  <th style="width:19%">Kesepakatan, PIC &amp; Tenggat</th>
+                  <th style="width:17%">Link / Nama Bukti</th>
+                  <th style="width:7%">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCatatan"></tbody>
+            </table>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sec btn-sm" onclick="addCatatanRow()">＋ Tambah Baris Catatan</button>
+            <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+            <button type="button" class="btn btn-green" onclick="openPreview('PROGRAM')">🖨️ Pratinjau &amp; Unduh Program</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- BAGIAN 4: INSTRUMEN PENDAMPINGAN, MONEV & OBSERVASI KELAS -->
+    <!-- BAGIAN 4: INSTRUMEN PENDAMPINGAN, MONEV & OBSERVASI KELAS (TEMA: SOFT SAGE GREEN) -->
     <section id="sec-instrumen" class="view-section">
-      <div class="card">
-        <h2>
-          <span>4. Instrumen Pendampingan, Monev Tematik &amp; Observasi</span>
+      <div class="card theme-sage">
+        <div class="card-header">
+          <h2>4. Instrumen Pendampingan, Monev Tematik &amp; Observasi</h2>
           <button type="button" class="btn btn-ai btn-sm" id="btnAiInstrumen" onclick="generateInstrumenAuto()">✨ Isi Otomatis Semua Paket Monev</button>
-        </h2>
-
-        <div class="grid-3">
-          <div class="field">
-            <label for="instSchoolSelector">Pilih Cepat dari Sekolah Binaan (1–20)</label>
-            <select id="instSchoolSelector" onchange="onSelectInstrumenSchool(Number(this.value))"></select>
-          </div>
-          <div class="field">
-            <label for="instSekolah">Nama Satuan Pendidikan *</label>
-            <input id="instSekolah" placeholder="Nama Sekolah yang Didampingi">
-          </div>
-          <div class="field">
-            <label for="instNpsn">NPSN</label>
-            <input id="instNpsn" placeholder="8 digit NPSN">
-          </div>
-          <div class="field">
-            <label for="instKepsek">Nama Kepala Sekolah</label>
-            <input id="instKepsek" placeholder="Nama Kepala Sekolah &amp; Gelar">
-          </div>
-          <div class="field">
-            <label for="instTanggal">Tanggal / Waktu Pendampingan</label>
-            <input id="instTanggal" placeholder="Contoh: 18 Februari 2027">
-          </div>
-          <div class="field">
-            <label for="instTahap">Tahap Pendampingan Siklus SPMI</label>
-            <select id="instTahap">
-              <option value="Pemetaan Awal">Pemetaan Awal</option>
-              <option value="Perencanaan">Perencanaan</option>
-              <option value="Pelaksanaan" selected>Pelaksanaan</option>
-              <option value="Evaluasi">Evaluasi</option>
-              <option value="Pengendalian">Pengendalian</option>
-            </select>
-          </div>
-          <div class="field full">
-            <label for="instFokus">Fokus Prioritas Mutu Sekolah</label>
-            <input id="instFokus" placeholder="Contoh: Praktik Pembelajaran Mendalam, Penilaian Sumatif &amp; SPMB">
-          </div>
         </div>
-
-        <h3>A. Rubrik Skala Penilaian (1–4 &amp; BT)</h3>
-        <p class="hint" style="margin-top:0">
-          <b>1:</b> Belum tampak | <b>2:</b> Mulai berkembang | <b>3:</b> Berkembang sesuai harapan | <b>4:</b> Menguat / berkelanjutan | <b>BT:</b> Belum Teramati (bukan skor nol).
-        </p>
-
-        <h3>B. Rangkaian Paket Monitoring &amp; Evaluasi (Monev ke-1, ke-2, ke-3, dst.)</h3>
-        <p class="hint" style="margin-top:0">
-          Tambahkan beberapa paket Monev sesuai agenda semester/tahun berjalan. Seluruh paket Monev yang ditambahkan <b>otomatis tersinkron ke Dokumen Program Pendampingan</b> dan dapat dilampiri tautan atau catatan bukti fisik.
-        </p>
-        <div id="monevPackagesContainer"></div>
-        <div class="btn-group" style="margin-bottom:14px">
-          <button type="button" class="btn" onclick="addMonevPackage()">＋ Tambah Paket Monev (Monev ke-2, 3, dst.)</button>
-        </div>
-
-        <h3>C. Pengembangan Dimensi Profil Lulusan (8 Dimensi — Pilih yang Relevan)</h3>
-        <div class="check-box-list" id="dimensiProfilList" style="max-height:160px"></div>
-
-        <h3>D. Analisis Temuan, Akar Masalah &amp; Rencana Tindak Lanjut (RTL)</h3>
-        <div class="grid-2">
-          <div class="field">
-            <label for="instWawancara">Catatan Wawancara Reflektif (Kepsek, Guru, Murid)</label>
-            <textarea id="instWawancara" rows="3"></textarea>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="field">
+              <label for="instSchoolSelector">Pilih Cepat dari Sekolah Binaan (1–20)</label>
+              <select id="instSchoolSelector" onchange="onSelectInstrumenSchool(Number(this.value))"></select>
+            </div>
+            <div class="field">
+              <label for="instSekolah">Nama Satuan Pendidikan *</label>
+              <input id="instSekolah" placeholder="Nama Sekolah yang Didampingi">
+            </div>
+            <div class="field">
+              <label for="instNpsn">NPSN</label>
+              <input id="instNpsn" placeholder="8 digit NPSN">
+            </div>
+            <div class="field">
+              <label for="instKepsek">Nama Kepala Sekolah</label>
+              <input id="instKepsek" placeholder="Nama Kepala Sekolah &amp; Gelar">
+            </div>
+            <div class="field">
+              <label for="instTanggal">Tanggal / Waktu Pendampingan</label>
+              <input id="instTanggal" placeholder="Contoh: 18 Februari 2027">
+            </div>
+            <div class="field">
+              <label for="instTahap">Tahap Pendampingan Siklus SPMI</label>
+              <select id="instTahap">
+                <option value="Pemetaan Awal">Pemetaan Awal</option>
+                <option value="Perencanaan">Perencanaan</option>
+                <option value="Pelaksanaan" selected>Pelaksanaan</option>
+                <option value="Evaluasi">Evaluasi</option>
+                <option value="Pengendalian">Pengendalian</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="instFokus">Fokus Prioritas Mutu Sekolah</label>
+              <input id="instFokus" placeholder="Contoh: Praktik Pembelajaran Mendalam, Penilaian Sumatif &amp; SPMB">
+            </div>
           </div>
-          <div class="field">
-            <label for="instAkarMasalah">Fakta, Kesenjangan &amp; Akar Masalah Tervalidasi</label>
-            <textarea id="instAkarMasalah" rows="3"></textarea>
-          </div>
-          <div class="field">
-            <label for="instRtl">Rencana Tindak Lanjut (Langkah, PIC, Tenggat &amp; Bukti)</label>
-            <textarea id="instRtl" rows="3"></textarea>
-          </div>
-          <div class="field">
-            <label for="instRingkasan">Ringkasan Praktik Baik &amp; Fokus Pendampingan Berikutnya</label>
-            <textarea id="instRingkasan" rows="3"></textarea>
-          </div>
-        </div>
 
-        <div class="btn-group">
-          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
-          <button type="button" class="btn btn-green" onclick="openPreview('INSTRUMEN')">🖨️ Pratinjau &amp; Unduh Instrumen</button>
+          <h3>A. Rubrik Skala Penilaian (1–4 &amp; BT)</h3>
+          <p class="hint" style="margin-top:0">
+            <b>1:</b> Belum tampak | <b>2:</b> Mulai berkembang | <b>3:</b> Berkembang sesuai harapan | <b>4:</b> Menguat / berkelanjutan | <b>BT:</b> Belum Teramati (bukan skor nol).
+          </p>
+
+          <h3>B. Rangkaian Paket Monitoring &amp; Evaluasi (Monev ke-1, ke-2, ke-3, dst.)</h3>
+          <p class="hint" style="margin-top:0">
+            Tambahkan beberapa paket Monev sesuai agenda semester/tahun berjalan. Seluruh paket Monev yang ditambahkan <b>otomatis tersinkron ke Dokumen Program Pendampingan</b> dan dapat dilampiri tautan atau catatan bukti fisik.
+          </p>
+          <div id="monevPackagesContainer"></div>
+          <div class="btn-group" style="margin-bottom:14px">
+            <button type="button" class="btn btn-green" onclick="addMonevPackage()">＋ Tambah Paket Monev (Monev ke-2, 3, dst.)</button>
+          </div>
+
+          <h3>C. Pengembangan Dimensi Profil Lulusan (8 Dimensi — Pilih yang Relevan)</h3>
+          <div class="check-box-list" id="dimensiProfilList" style="max-height:160px"></div>
+
+          <h3>D. Analisis Temuan, Akar Masalah &amp; Rencana Tindak Lanjut (RTL)</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="instWawancara">Catatan Wawancara Reflektif (Kepsek, Guru, Murid)</label>
+              <textarea id="instWawancara" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="instAkarMasalah">Fakta, Kesenjangan &amp; Akar Masalah Tervalidasi</label>
+              <textarea id="instAkarMasalah" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="instRtl">Rencana Tindak Lanjut (Langkah, PIC, Tenggat &amp; Bukti)</label>
+              <textarea id="instRtl" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="instRingkasan">Ringkasan Praktik Baik &amp; Fokus Pendampingan Berikutnya</label>
+              <textarea id="instRingkasan" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+            <button type="button" class="btn btn-green" onclick="openPreview('INSTRUMEN')">🖨️ Pratinjau &amp; Unduh Instrumen</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- BAGIAN 5: PRATINJAU & UNDUH DOKUMEN STANDAR -->
+    <!-- BAGIAN 5: PRATINJAU & UNDUH DOKUMEN STANDAR (TEMA: SOFT WARM AMBER) -->
     <section id="sec-preview" class="view-section">
-      <div class="card no-print">
-        <h2>
-          <span>5. Pratinjau Dokumen Presisi &amp; Pusat Unduhan (Komputer, Laptop, Android, Tablet &amp; HP)</span>
+      <div class="card theme-amber no-print">
+        <div class="card-header">
+          <h2>5. Pratinjau Dokumen Presisi &amp; Pusat Unduhan (Komputer, Laptop, Android, Tablet &amp; HP)</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-sm" onclick="renderPreview('PROGRAM')">Lihat Program Pendampingan</button>
             <button type="button" class="btn btn-sm btn-teal" onclick="renderPreview('INSTRUMEN')">Lihat Instrumen Monev</button>
           </div>
-        </h2>
-        <p class="hint" style="margin:0 0 10px">
-          File <strong>.docx</strong> dibuat dengan format <strong>OpenXML asli</strong> agar terbuka mulus di Microsoft Word PC, Android, iPad, WPS Office &amp; Google Docs: <strong id="previewFileNameLabel">Program_Pendampingan_SMP - Pengawas.pdf</strong>
-        </p>
-        <div class="btn-group">
-          <button type="button" class="btn btn-red" onclick="downloadPDF()">📕 Unduh PDF (.pdf)</button>
-          <button type="button" class="btn" onclick="downloadDOCX()">📘 Unduh Word (.docx)</button>
-          <button type="button" class="btn btn-green" onclick="downloadXLSX()">📊 Unduh Excel (.xlsx)</button>
-          <button type="button" class="btn btn-amber" onclick="window.print()">🖨️ Cetak Langsung</button>
-          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+        </div>
+        <div class="card-body">
+          <p class="hint" style="margin:0 0 10px">
+            File <strong>.docx</strong> dibuat dengan format <strong>OpenXML asli</strong> agar terbuka mulus di Microsoft Word PC, Android, iPad, WPS Office &amp; Google Docs: <strong id="previewFileNameLabel">Program_Pendampingan_SMP - Pengawas.pdf</strong>
+          </p>
+          <div class="btn-group" style="margin-top:6px">
+            <button type="button" class="btn btn-red" onclick="downloadPDF()">📕 Unduh PDF (.pdf)</button>
+            <button type="button" class="btn" onclick="downloadDOCX()">📘 Unduh Word (.docx)</button>
+            <button type="button" class="btn btn-green" onclick="downloadXLSX()">📊 Unduh Excel (.xlsx)</button>
+            <button type="button" class="btn btn-amber" onclick="window.print()">🖨️ Cetak Langsung</button>
+            <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+          </div>
         </div>
       </div>
 
@@ -1383,7 +1464,7 @@ function autoFillCodeByNip(rawNip) {
   if (matched && matched.kodeAkses) {
     codeInput.value = String(matched.kodeAkses).toUpperCase();
     if (errBox) {
-      errBox.style.color = "var(--green)";
+      errBox.style.color = "var(--sage)";
       errBox.textContent = `✔ Ditemukan: ${matched.namaPengawas || "Pengawas"}. Kode akses terisi otomatis.`;
     }
   } else {
@@ -1927,7 +2008,7 @@ function renderMonevPackages() {
 
     card.innerHTML = `
       <div class="monev-pkg-head">
-        <strong style="color:var(--navy);font-size:0.95rem">📦 Paket Monev ke-${idx + 1}</strong>
+        <strong style="color:#14532d;font-size:0.95rem">📦 Paket Monev ke-${idx + 1}</strong>
         <div style="display:flex;gap:6px">
           ${monevPackages.length > 1 ? `<button type="button" class="btn btn-red btn-sm" onclick="removeMonevPackage(${idx})">Hapus Paket</button>` : ""}
         </div>
@@ -1935,11 +2016,11 @@ function renderMonevPackages() {
       <div class="grid-2">
         <div class="field">
           <label>Jenis / Fokus Instrumen Monev *</label>
-          <select class="monev-type-select" onchange="changeMonevPackageType(${idx}, this.value)">${optionsHTML}</select>
+          <select class="monev-type-select" onchange="changeMonevPackageType(${idx}, this.value)" style="background:#fff">${optionsHTML}</select>
         </div>
         <div class="field">
           <label>Jadwal / Tanggal Pelaksanaan Monev ke-${idx + 1}</label>
-          <input class="monev-tgl-input" value="${escapeHTML(pkg.tanggal || "")}" placeholder="Contoh: ${escapeHTML(MONEV_BANK[pkg.typeKey]?.jadwalRekomendasi || "Minggu ke-2")}" oninput="syncMonevPackagesFromDOM();saveCurrentData()">
+          <input class="monev-tgl-input" value="${escapeHTML(pkg.tanggal || "")}" placeholder="Contoh: ${escapeHTML(MONEV_BANK[pkg.typeKey]?.jadwalRekomendasi || "Minggu ke-2")}" oninput="syncMonevPackagesFromDOM();saveCurrentData()" style="background:#fff">
         </div>
       </div>
       <div class="table-scroll" style="margin-top:10px">
@@ -1956,12 +2037,12 @@ function renderMonevPackages() {
         </table>
       </div>
       <div class="field" style="margin-top:9px">
-        <label style="font-size:0.82rem;color:var(--navy)">🗣️ Bukti Perilaku &amp; Suara Murid (Observasi Kelas / Keterlibatan Murid)</label>
-        <textarea class="monev-murid-input" rows="2" placeholder="Catat perilaku nyata & suara murid yang terlihat/terdengar..." oninput="syncMonevPackagesFromDOM();saveCurrentData()">${escapeHTML(pkg.catatanMurid || "")}</textarea>
+        <label style="font-size:0.82rem;color:#14532d">🗣️ Bukti Perilaku &amp; Suara Murid (Observasi Kelas / Keterlibatan Murid)</label>
+        <textarea class="monev-murid-input" rows="2" placeholder="Catat perilaku nyata & suara murid yang terlihat/terdengar..." oninput="syncMonevPackagesFromDOM();saveCurrentData()" style="background:#fff">${escapeHTML(pkg.catatanMurid || "")}</textarea>
       </div>
       <div class="evidence-bar">
-        <strong style="font-size:0.82rem;color:var(--navy)">🔗 Bukti Fisik Monev ke-${idx + 1}:</strong>
-        <input class="monev-link-input" style="flex:1;min-width:210px" value="${escapeHTML(pkg.linkBukti || "")}" placeholder="Tempel tautan Google Drive / Foto / Dokumen bukti fisik..." oninput="syncMonevPackagesFromDOM();saveCurrentData()">
+        <strong style="font-size:0.82rem;color:#14532d">🔗 Bukti Fisik Monev ke-${idx + 1}:</strong>
+        <input class="monev-link-input" style="flex:1;min-width:210px;background:#fff" value="${escapeHTML(pkg.linkBukti || "")}" placeholder="Tempel tautan Google Drive / Foto / Dokumen bukti fisik..." oninput="syncMonevPackagesFromDOM();saveCurrentData()">
         <label class="btn btn-teal btn-sm" style="cursor:pointer;margin:0">
           📎 Catat Nama File
           <input type="file" style="display:none" onchange="handleLocalEvidenceNote(this, this.closest('.evidence-bar').querySelector('.monev-link-input'))">
