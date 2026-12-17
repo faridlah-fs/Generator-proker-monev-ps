@@ -808,6 +808,125 @@ footer.app-footer {
   .paper-table tr { page-break-inside: avoid; break-inside: avoid; }
   .paper-table th { background: #e8eef5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+  /* PEMBEDA WARNA ANTARA SUB-JUDUL / LABEL DENGAN KOTAK ISIAN */
+.card-body {
+  background: #f1f5f9; /* Latar belakang luar sedikit abu-abu biru teduh */
+}
+
+/* Pembungkus tiap pasangan Label + Isian tampil seperti kartu mini elegan */
+.field {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  gap: 0;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+/* Sub-judul / Label kolom diberi pita warna lembut berbeda di tiap halaman */
+.field > label {
+  margin: 0;
+  padding: 7px 11px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  border-bottom: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* Paduan warna khusus tiap halaman agar variatif, teduh & elegan */
+.card.theme-blue .field > label {
+  background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 100%);
+  color: #1e3a8a;
+  border-bottom-color: #bfdbfe;
+}
+.card.theme-teal .field > label {
+  background: linear-gradient(90deg, #ccfbf1 0%, #f0fdfa 100%);
+  color: #115e59;
+  border-bottom-color: #99f6e4;
+}
+.card.theme-indigo .field > label {
+  background: linear-gradient(90deg, #e0e7ff 0%, #eef2ff 100%);
+  color: #312e81;
+  border-bottom-color: #c7d2fe;
+}
+.card.theme-sage .field > label {
+  background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%);
+  color: #14532d;
+  border-bottom-color: #bbf7d0;
+}
+.card.theme-amber .field > label {
+  background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
+  color: #78350f;
+  border-bottom-color: #fde68a;
+}
+
+/* Kotak isian di bawah sub-judul dibuat putih bersih & tanpa dobel border */
+.field > input,
+.field > select,
+.field > textarea {
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  padding: 9px 11px;
+}
+.field > input:focus,
+.field > select:focus,
+.field > textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(31, 92, 153, 0.25);
+  background: #fcfdff;
+}
+.field > .hint {
+  padding: 4px 11px 7px;
+  background: #f8fafc;
+  border-top: 1px dashed #e2e8f0;
+  margin: 0;
+}
+.field > .check-box-list {
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+}
+
+/* Pita sub-judul bagian (h3) dibuat lebih tegas dan bergradasi lembut */
+.card-body h3 {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-left-width: 5px;
+  margin: 20px 0 12px;
+}
+.card.theme-blue .card-body h3 {
+  background: linear-gradient(90deg, #bfdbfe 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+  border-left-color: #1e40af;
+  color: #1e3a8a;
+}
+.card.theme-teal .card-body h3 {
+  background: linear-gradient(90deg, #99f6e4 0%, #f0fdfa 100%);
+  border-color: #5eead4;
+  border-left-color: #0f766e;
+  color: #115e59;
+}
+.card.theme-indigo .card-body h3 {
+  background: linear-gradient(90deg, #c7d2fe 0%, #eef2ff 100%);
+  border-color: #a5b4fc;
+  border-left-color: #4338ca;
+  color: #312e81;
+}
+.card.theme-sage .card-body h3 {
+  background: linear-gradient(90deg, #bbf7d0 0%, #f0fdf4 100%);
+  border-color: #86efac;
+  border-left-color: #15803d;
+  color: #14532d;
+}
+.card.theme-amber .card-body h3 {
+  background: linear-gradient(90deg, #fde68a 0%, #fffbeb 100%);
+  border-color: #fcd34d;
+  border-left-color: #b45309;
+  color: #78350f;
+}
 </style>
 </head>
 <body>
