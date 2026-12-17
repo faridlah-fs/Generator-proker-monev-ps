@@ -2525,29 +2525,48 @@ function switchActiveSchoolProfile(idx) {
   renderSchoolSelectors();
 }
 
-/* EKSTRAKSI PRESISI EXCEL RAPOR PBD */
+/* EKSTRAKSI PRESISI EXCEL RAPOR PBD (EDISI 2025/2026 - ANTI-PANDUAN & ANTI-HALUSINASI) */
 function isValidSchoolCandidate(txt) {
   const s = String(txt || "").trim();
-  if (!s || s.length < 4 || s.length > 65) return false;
-  if (/^(peningkatan|kemampuan|kualitas|iklim|karakter|indikator|rekomendasi|akar masalah|benahi|deskripsi|capaian|skor|nilai|tahun)/i.test(s)) return false;
-  return /\b(TK|KB|TPA|SPS|PAUD|SD|SDN|SDS|SMP|SMPN|SMPS|SMA|SMAN|SMAS|SMK|SMKN|SMKS|SLB|MI|MTs|MA|PKBM|SKB)\b/i.test(s);
+  if (!s || s.length < 4 || s.length > 80) return false;
+  if (/^(peningkatan|kemampuan|kualitas|iklim|karakter|indikator|rekomendasi|akar masalah|benahi|deskripsi|capaian|skor|nilai|tahun|panduan|laporan|lembar)/i.test(s)) return false;
+  return /\b(TK|KB|TPA|SPS|PAUD|SD|SDN|SDS|SMP|SMPN|SMPS|SMP\s+IT|SMA|SMAN|SMAS|SMK|SMKN|SMKS|SLB|MI|MTs|MA|PKBM|SKB)\b/i.test(s);
+}
+
+function cleanSheetName(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function isIgnoredSheet(sheetName) {
+  const n = cleanSheetName(sheetName);
+  return n.includes("panduan") || n.includes("petunjuk") || n.includes("rkjp") || n.includes("arkas");
 }
 
 function extractSchoolInfoFromWorkbook(workbook, fileName) {
   let foundName = "";
   let foundNpsn = "";
-  const cleanFile = fileName.replace(/\.[^.]+$/, "");
+  const cleanFile = String(fileName || "").replace(/\.[^.]+$/, "");
   const fileNpsn = cleanFile.match(/\b(\d{8})\b/);
   if (fileNpsn) foundNpsn = fileNpsn[1];
-  const fileMatch = cleanFile.match(/RAPOR[-_ ]PBD[-_ ](.+?)[-_ ]\d{8}/i);
-  if (fileMatch && fileMatch[1]) foundName = fileMatch[1].replace(/[-_]+/g, " ").trim();
 
-  for (const sheetName of workbook.SheetNames.slice(0, 4)) {
-    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 }).slice(0, 35);
+  const fileMatch = cleanFile.match(/RAPOR[-_ ]PBD[-_ ](.+?)[-_ ]\d{8}/i);
+  if (fileMatch && fileMatch[1]) {
+    foundName = fileMatch[1].replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  // Prioritaskan membaca judul dari sheet data, bukan sheet panduan
+  const orderedSheets = [
+    ...workbook.SheetNames.filter(s => !isIgnoredSheet(s)),
+    ...workbook.SheetNames.filter(s => isIgnoredSheet(s))
+  ];
+
+  for (const sheetName of orderedSheets) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "" }).slice(0, 15);
     for (const row of rows) {
       for (let c = 0; c < row.length; c++) {
         const cell = String(row[c] ?? "").trim();
         if (!cell) continue;
+
         if (!foundNpsn) {
           const directNpsn = cell.match(/NPSN\s*[:\-]?\s*(\d{8})/i);
           if (directNpsn) foundNpsn = directNpsn[1];
@@ -2556,17 +2575,24 @@ function extractSchoolInfoFromWorkbook(workbook, fileName) {
             if (m) foundNpsn = m[1];
           }
         }
+
         if (!foundName) {
-          const directName = cell.match(/(?:Nama\s+Satuan\s+Pendidikan|Nama\s+Sekolah|Satuan\s+Pendidikan)\s*[:\-]\s*(.+)/i);
-          if (directName && isValidSchoolCandidate(directName[1])) foundName = directName[1].trim();
-          else if (/^(?:Nama\s+Satuan\s+Pendidikan|Nama\s+Sekolah|Satuan\s+Pendidikan)$/i.test(cell)) {
-            const nextVal = String(row[c + 1] ?? row[c + 2] ?? "").trim();
-            if (isValidSchoolCandidate(nextVal)) foundName = nextVal;
-          } else if (isValidSchoolCandidate(cell) && !cell.includes(":")) foundName = cell;
+          // Format judul resmi Kemendikdasmen:
+          // "LAPORAN RAPOR PENDIDIKAN SMP IT DAARUL AMIIN TAHUN 2026"
+          // "REKOMENDASI PRIORITAS PBD SMP IT DAARUL AMIIN TAHUN 2026"
+          const titleMatch = cell.match(/(?:LAPORAN RAPOR PENDIDIKAN|REKOMENDASI PRIORITAS PBD|REKOMENDASI KESELURUHAN PBD)\s+(.+?)\s+TAHUN\s+\d{4}/i);
+          if (titleMatch && titleMatch[1] && isValidSchoolCandidate(titleMatch[1])) {
+            foundName = titleMatch[1].trim();
+          } else {
+            const directName = cell.match(/(?:Nama\s+Satuan\s+Pendidikan|Nama\s+Sekolah|Satuan\s+Pendidikan)\s*[:\-]\s*(.+)/i);
+            if (directName && isValidSchoolCandidate(directName[1])) foundName = directName[1].trim();
+          }
         }
       }
     }
+    if (foundName && foundNpsn) break;
   }
+
   return { name: foundName, npsn: foundNpsn };
 }
 
@@ -2583,13 +2609,18 @@ function findColumnIndex(headers, keywords) {
   return -1;
 }
 
+function parseScoreNumber(skor) {
+  const num = parseFloat(String(skor || "").replace("%", "").replace(",", ".").trim());
+  return Number.isNaN(num) ? null : num;
+}
+
 function parseScorePriority(capaian, skor) {
   const c = normalizeHeader(capaian);
   if (c.includes("kurang") || c.includes("jauh di bawah") || c.includes("perlu ditingkatkan")) return 1;
   if (c.includes("sedang") || c.includes("di bawah") || c.includes("cukup")) return 2;
   if (c.includes("baik") || c.includes("di atas") || c.includes("tinggi")) return 3;
-  const num = parseFloat(String(skor || "").replace(",", "."));
-  if (!Number.isNaN(num)) {
+  const num = parseScoreNumber(skor);
+  if (num !== null) {
     if (num < 50) return 1;
     if (num < 75) return 2;
     return 3;
@@ -2597,108 +2628,281 @@ function parseScorePriority(capaian, skor) {
   return 2.5;
 }
 
-function extractPbdAnalysisFromWorkbook(workbook) {
-  const identifikasiItems = [];
-  const akarItems = [];
-  const benahiItems = [];
-  const seenKey = new Set();
+function isNoiseOrExampleText(txt) {
+  const s = normalizeHeader(txt);
+  if (!s) return true;
+  return (
+    s.startsWith("[contoh]") ||
+    s.includes("guru.kemendikdasmen.go.id/artikel/758") ||
+    s.includes("guru.kemendikdasmen.go.id/artikel/768") ||
+    s.includes("guru.kemendikdasmen.go.id/artikel/769") ||
+    s.includes("lembar ini memuat") ||
+    s.includes("sebagai alat bantu dalam melakukan analisis")
+  );
+}
 
-  for (const sheetName of workbook.SheetNames) {
-    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "" });
-    if (!rows || rows.length < 2) continue;
+function extractRekomSheetRows(rows) {
+  if (!rows || rows.length < 3) return [];
 
-    // Cari baris header (maks 20 baris pertama)
-    let headerRowIdx = -1;
-    let colIndikator = -1, colSkor = -1, colCapaian = -1, colAkar = -1, colBenahi = -1, colInspirasi = -1;
+  let headerRowIdx = -1;
+  let colIdent = -1, colCapaian = -1, colSkor = -1;
+  let colAkar1 = -1, colAkar2 = -1;
+  let colBenahi = -1, colInspirasi = -1, colArkas = -1, colTautan = -1;
 
-    for (let r = 0; r < Math.min(20, rows.length); r++) {
-      const headers = rows[r].map(c => String(c || ""));
-      const cInd = findColumnIndex(headers, ["identifikasi", "indikator", "nama indikator", "masalah utama", "prioritas"]);
-      const cAkar = findColumnIndex(headers, ["akar masalah", "refleksi", "indikator level 2", "sub indikator", "penyebab"]);
-      const cBen = findColumnIndex(headers, ["kegiatan benahi", "benahi", "rekomendasi", "tindak lanjut", "program"]);
-      if (cInd !== -1 || (cAkar !== -1 && cBen !== -1)) {
-        headerRowIdx = r;
-        colIndikator = cInd;
-        colSkor = findColumnIndex(headers, ["skor", "nilai", "capaian 20", "nilai rapor"]);
-        colCapaian = findColumnIndex(headers, ["label capaian", "capaian", "kategori", "status"]);
-        colAkar = cAkar;
-        colBenahi = cBen;
-        colInspirasi = findColumnIndex(headers, ["inspirasi", "contoh kegiatan"]);
-        break;
+  for (let r = 0; r < Math.min(18, rows.length); r++) {
+    const hRow = (rows[r] || []).map(c => normalizeHeader(c));
+    // Baris header tabel asli wajib memiliki minimal 3 kolom terisi dan memuat kata kunci tabel rekomendasi
+    const nonEmptyCount = hRow.filter(Boolean).length;
+    if (nonEmptyCount < 4) continue;
+
+    const cIdent = findColumnIndex(hRow, ["identifikasi"]);
+    const cAkar = findColumnIndex(hRow, ["akar masalah"]);
+    const cBenahi = findColumnIndex(hRow, ["kegiatan benahi"]);
+
+    if (cIdent !== -1 && (cAkar !== -1 || cBenahi !== -1)) {
+      headerRowIdx = r;
+      colIdent = cIdent;
+      colCapaian = findColumnIndex(hRow, ["capaian"]);
+      colSkor = findColumnIndex(hRow, ["skor"]);
+      colBenahi = cBenahi;
+      colInspirasi = findColumnIndex(hRow, ["inspirasi kegiatan benahi", "inspirasi"]);
+      colTautan = findColumnIndex(hRow, ["tautan referensi", "tautan"]);
+      colArkas = findColumnIndex(hRow, ["kegiatan arkas", "arkas"]);
+
+      // Cek baris subheader (Level 1 & Level 2) pada baris r + 1
+      const subRow = (rows[r + 1] || []).map(c => normalizeHeader(c));
+      const cLvl1 = findColumnIndex(subRow, ["level 1"]);
+      const cLvl2 = findColumnIndex(subRow, ["level 2"]);
+
+      if (cLvl1 !== -1 || cLvl2 !== -1) {
+        colAkar1 = cLvl1 !== -1 ? cLvl1 : cAkar;
+        colAkar2 = cLvl2 !== -1 ? cLvl2 : (cAkar !== -1 ? cAkar + 1 : -1);
+        headerRowIdx = r + 1;
+      } else {
+        colAkar1 = cAkar;
+        colAkar2 = -1;
       }
+      break;
+    }
+  }
+
+  if (headerRowIdx === -1) return [];
+
+  const items = [];
+  let lastIdent = "", lastCapaian = "", lastSkor = "";
+
+  for (let r = headerRowIdx + 1; r < rows.length; r++) {
+    const row = rows[r] || [];
+    const rawIdent = colIdent !== -1 ? String(row[colIdent] || "").trim() : "";
+    const rawCapaian = colCapaian !== -1 ? String(row[colCapaian] || "").trim() : "";
+    const rawSkor = colSkor !== -1 ? String(row[colSkor] || "").trim() : "";
+    const akar1 = colAkar1 !== -1 ? String(row[colAkar1] || "").trim() : "";
+    const akar2 = colAkar2 !== -1 ? String(row[colAkar2] || "").trim() : "";
+    const benahi = colBenahi !== -1 ? String(row[colBenahi] || "").trim() : "";
+    const inspirasi = colInspirasi !== -1 ? String(row[colInspirasi] || "").trim() : "";
+    const tautan = colTautan !== -1 ? String(row[colTautan] || "").trim() : "";
+    const arkas = colArkas !== -1 ? String(row[colArkas] || "").trim() : "";
+
+    if (!rawIdent && !akar1 && !akar2 && !benahi) continue;
+    if (isNoiseOrExampleText(rawIdent) && isNoiseOrExampleText(akar1) && isNoiseOrExampleText(benahi)) continue;
+
+    // Jika sel Identifikasi di-merge ke bawah, gunakan nilai baris sebelumnya
+    const ident = rawIdent || lastIdent;
+    const capaian = rawCapaian || (rawIdent ? "" : lastCapaian);
+    const skor = rawSkor || (rawIdent ? "" : lastSkor);
+    if (rawIdent) {
+      lastIdent = rawIdent;
+      lastCapaian = rawCapaian;
+      lastSkor = rawSkor;
     }
 
-    if (headerRowIdx === -1) continue;
+    if (!ident || isNoiseOrExampleText(ident)) continue;
 
-    for (let r = headerRowIdx + 1; r < Math.min(rows.length, headerRowIdx + 80); r++) {
-      const row = rows[r];
-      const indikator = colIndikator !== -1 ? String(row[colIndikator] || "").trim() : "";
-      const skor = colSkor !== -1 ? String(row[colSkor] || "").trim() : "";
-      const capaian = colCapaian !== -1 ? String(row[colCapaian] || "").trim() : "";
-      const akar = colAkar !== -1 ? String(row[colAkar] || "").trim() : "";
-      const benahi = colBenahi !== -1 ? String(row[colBenahi] || "").trim() : "";
-      const inspirasi = colInspirasi !== -1 ? String(row[colInspirasi] || "").trim() : "";
+    const akarGabung = [akar2, akar1 && akar1 !== akar2 ? `(Level 1: ${akar1})` : ""]
+      .filter(Boolean)
+      .join(" ");
 
-      if (!indikator && !akar && !benahi) continue;
-      if (indikator.length < 3 && akar.length < 3 && benahi.length < 3) continue;
+    items.push({
+      indikator: ident.replace(/\s+/g, " ").trim(),
+      capaian: capaian.replace(/\s+/g, " ").trim(),
+      skor: skor.replace(/\s+/g, " ").trim(),
+      akarLevel1: akar1.replace(/\s+/g, " ").trim(),
+      akarLevel2: akar2.replace(/\s+/g, " ").trim(),
+      akarGabung: akarGabung.replace(/\s+/g, " ").trim(),
+      benahi: benahi.replace(/\s+/g, " ").trim(),
+      inspirasi: inspirasi.trim(),
+      tautan: tautan.trim(),
+      arkas: arkas.trim(),
+      priority: parseScorePriority(capaian, skor)
+    });
+  }
 
-      const sig = `${indikator.slice(0, 30)}|${akar.slice(0, 30)}|${benahi.slice(0, 30)}`.toLowerCase();
-      if (seenKey.has(sig)) continue;
-      seenKey.add(sig);
+  return items;
+}
 
-      const priority = parseScorePriority(capaian, skor);
+function extractLaporanRaporContext(workbook) {
+  const sheetName = workbook.SheetNames.find(s => cleanSheetName(s).includes("laporanrapor"));
+  if (!sheetName) return [];
 
-      if (indikator && indikator.length <= 160) {
-        identifikasiItems.push({ indikator, skor, capaian, priority });
-      }
-      if (akar && akar.length > 5 && akar.length <= 260) {
-        akarItems.push({ text: akar, priority });
-      }
-      const benahiText = benahi || inspirasi;
-      if (benahiText && benahiText.length > 5 && benahiText.length <= 280) {
-        benahiItems.push({ text: benahiText, priority });
+  const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "" });
+  let headerIdx = -1;
+  let colNo = -1, colInd = -1, colCap = -1, colSkor = -1, colDelta = -1, colRankKab = -1;
+
+  for (let r = 0; r < Math.min(15, rows.length); r++) {
+    const hRow = (rows[r] || []).map(c => normalizeHeader(c));
+    const cInd = findColumnIndex(hRow, ["indikator"]);
+    const cSkor = findColumnIndex(hRow, ["skor rapor", "skor"]);
+    if (cInd !== -1 && cSkor !== -1) {
+      headerIdx = r;
+      colNo = findColumnIndex(hRow, ["no"]);
+      colInd = cInd;
+      colCap = findColumnIndex(hRow, ["capaian"]);
+      colSkor = cSkor;
+      colDelta = findColumnIndex(hRow, ["perubahan skor"]);
+      colRankKab = findColumnIndex(hRow, ["peringkat di kab", "kab/kota"]);
+      break;
+    }
+  }
+  if (headerIdx === -1) return [];
+
+  const out = [];
+  for (let r = headerIdx + 1; r < rows.length; r++) {
+    const row = rows[r] || [];
+    const no = colNo !== -1 ? String(row[colNo] || "").trim() : "";
+    const indRaw = colInd !== -1 ? String(row[colInd] || "").trim() : "";
+    // Ambil hanya indikator utama seperti A.1, A.2, A.3, D.1, D.4, D.8, dll.
+    if (!/^[A-E]\.\d+$/.test(no)) continue;
+    const judul = indRaw.split("\n")[0].trim();
+    out.push({
+      kode: no,
+      indikator: judul,
+      capaian: colCap !== -1 ? String(row[colCap] || "").trim() : "",
+      skor: colSkor !== -1 ? String(row[colSkor] || "").trim() : "",
+      delta: colDelta !== -1 ? String(row[colDelta] || "").trim() : "",
+      peringkatKab: colRankKab !== -1 ? String(row[colRankKab] || "").trim() : ""
+    });
+  }
+  return out;
+}
+
+function extractPbdAnalysisFromWorkbook(workbook) {
+  const sheetNames = workbook.SheetNames.filter(s => !isIgnoredSheet(s));
+
+  // Urutan prioritas sheet: 2.2 REKOM. PRIORITAS -> 2.1 REKOM. KESELURUHAN -> sheet data lainnya
+  const prioSheet = sheetNames.find(s => cleanSheetName(s).includes("rekomprioritas") || cleanSheetName(s).includes("prioritas"));
+  const allRekomSheet = sheetNames.find(s => cleanSheetName(s).includes("rekomkeseluruhan") || cleanSheetName(s).includes("keseluruhan"));
+
+  let pairs = [];
+  let sourceSheet = "";
+
+  if (prioSheet) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[prioSheet], { header: 1, defval: "" });
+    pairs = extractRekomSheetRows(rows);
+    sourceSheet = prioSheet;
+  }
+
+  if (!pairs.length && allRekomSheet) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[allRekomSheet], { header: 1, defval: "" });
+    pairs = extractRekomSheetRows(rows);
+    sourceSheet = allRekomSheet;
+  }
+
+  if (!pairs.length) {
+    for (const s of sheetNames) {
+      if (s === prioSheet || s === allRekomSheet) continue;
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[s], { header: 1, defval: "" });
+      const res = extractRekomSheetRows(rows);
+      if (res.length) {
+        pairs = res;
+        sourceSheet = s;
+        break;
       }
     }
   }
 
-  identifikasiItems.sort((a, b) => a.priority - b.priority);
-  akarItems.sort((a, b) => a.priority - b.priority);
-  benahiItems.sort((a, b) => a.priority - b.priority);
+  // Ambil indikator unik sambil mempertahankan urutan prioritas
+  const uniqueInd = [];
+  const seenInd = new Set();
+  for (const it of pairs) {
+    const key = it.indikator.toLowerCase();
+    if (seenInd.has(key)) continue;
+    seenInd.add(key);
+    uniqueInd.push({
+      indikator: it.indikator,
+      capaian: it.capaian,
+      skor: it.skor,
+      priority: it.priority
+    });
+  }
+
+  const raporContext = extractLaporanRaporContext(workbook);
 
   return {
-    identifikasi: identifikasiItems.slice(0, 5),
-    akar: [...new Set(akarItems.map(x => x.text))].slice(0, 5),
-    benahi: [...new Set(benahiItems.map(x => x.text))].slice(0, 5)
+    sourceSheet,
+    pairs: pairs.slice(0, 8),
+    identifikasi: uniqueInd.slice(0, 6),
+    akar: pairs.slice(0, 8),
+    benahi: pairs.slice(0, 8),
+    raporContext
   };
 }
 
 function buildPbdNarratives(schoolName, npsn, jenjang, extracted) {
   const labelSekolah = `${schoolName}${npsn ? " (NPSN: " + npsn + ")" : ""}`;
-  if (!extracted || (!extracted.identifikasi.length && !extracted.akar.length && !extracted.benahi.length)) {
+  if (!extracted || !extracted.pairs || !extracted.pairs.length) {
     return {
-      ringkasan: `File Rapor PBD untuk ${labelSekolah} jenjang ${jenjang} telah terbaca, namun struktur kolom indikator/skor tidak ditemukan secara otomatis. Silakan ketik poin indikator prioritas yang perlu dibenahi dari lembar Rekomendasi PBD.`,
-      akar: `Belum terdeteksi otomatis dari sheet Excel. Mohon lengkapi akar masalah (Refleksi / Indikator Level 2) sesuai file Rapor PBD ${schoolName}.`,
-      rekomendasi: `Rancang pendampingan berbasis coaching untuk memetakan Benahi ke dalam RKT/RKJP, RKJM, dan ARKAS sesuai hasil refleksi Rapor PBD ${schoolName}.`
+      ringkasan: `File Rapor PBD untuk ${labelSekolah} jenjang ${jenjang} telah dibaca, namun sheet rekomendasi ("2.2 REKOM. PRIORITAS" atau "2.1 REKOM. KESELURUHAN") tidak ditemukan. Pastikan Anda mengunggah file unduhan asli Rapor Pendidikan (.xlsx).`,
+      akar: `Data akar masalah Level 1 / Level 2 tidak ditemukan secara otomatis. Mohon periksa kembali sheet Excel Rapor PBD ${schoolName}.`,
+      rekomendasi: `Rancang pendampingan berbasis coaching untuk memetakan kegiatan benahi ke dalam RKT/RKJP, RKJM, dan ARKAS sesuai hasil refleksi Rapor PBD ${schoolName}.`
     };
   }
 
+  // 1. Ringkasan Indikator Prioritas + tren jika tersedia di 2. LAPORAN RAPOR
+  const deltaMap = new Map(
+    (extracted.raporContext || []).map(c => [normalizeHeader(c.indikator), c])
+  );
   const ringkasanLines = extracted.identifikasi.map((it, idx) => {
     const detail = [it.capaian, it.skor ? `Skor: ${it.skor}` : ""].filter(Boolean).join(", ");
-    return `${idx + 1}. ${it.indikator}${detail ? ` (${detail})` : ""}`;
+    const normTitle = normalizeHeader(it.indikator.replace(/^[A-E]\.\d+\s*/, ""));
+    let extra = "";
+    for (const [k, v] of deltaMap.entries()) {
+      if (k.includes(normTitle) || normTitle.includes(k)) {
+        const parts = [v.delta ? `Perubahan: ${v.delta}` : "", v.peringkatKab ? `Kab/Kota: ${v.peringkatKab}` : ""].filter(Boolean);
+        if (parts.length) extra = ` | ${parts.join(", ")}`;
+        break;
+      }
+    }
+    return `${idx + 1}. ${it.indikator}${detail ? ` (${detail})` : ""}${extra}`;
   });
 
-  const ringkasan = `Identifikasi Indikator Prioritas ${labelSekolah} (jenjang ${jenjang}):\n` +
-    (ringkasanLines.length ? ringkasanLines.join("\n") : "- Lihat lembar Rekomendasi PBD untuk rincian indikator.");
+  const ringkasan =
+    `Identifikasi Indikator Prioritas ${labelSekolah} (jenjang ${jenjang}) — sumber: ${extracted.sourceSheet}:\n` +
+    ringkasanLines.join("\n");
 
-  const akar = `Refleksi / Akar Masalah Teridentifikasi:\n` +
-    (extracted.akar.length
-      ? extracted.akar.map((a, i) => `${i + 1}. ${a}`).join("\n")
-      : "- Fokuskan refleksi pada indikator dengan capaian Kurang/Sedang.");
+  // 2. Akar Masalah (Level 2 spesifik + pasangan indikatornya)
+  const akarLines = extracted.akar.map((it, idx) => {
+    const labelAkar = it.akarLevel2 || it.akarLevel1 || "-";
+    const l1 = it.akarLevel1 && it.akarLevel1 !== labelAkar ? ` [Level 1: ${it.akarLevel1}]` : "";
+    return `${idx + 1}. ${it.indikator} → ${labelAkar}${l1}`;
+  });
 
-  const rekomendasi = `Benahi & Strategi Pendampingan (RKT/RKJP, RKJM & ARKAS):\n` +
-    (extracted.benahi.length
-      ? extracted.benahi.map((b, i) => `${i + 1}. ${b}`).join("\n")
-      : "- Susun rencana benahi bersama TPMPS dan selaraskan ke RKT/RKJP serta ARKAS.");
+  const akar =
+    `Refleksi / Akar Masalah Teridentifikasi (Level 2 & Level 1):\n` +
+    akarLines.join("\n");
+
+  // 3. Kegiatan Benahi + ringkasan padanan ARKAS
+  const benahiLines = extracted.benahi.map((it, idx) => {
+    const focus = it.akarLevel2 || it.indikator;
+    const arkasFirst = it.arkas
+      ? it.arkas.split("\n").map(l => l.trim()).filter(l => l.startsWith("-"))[0] || ""
+      : "";
+    const arkasNote = arkasFirst ? `\n   • Padanan ARKAS: ${arkasFirst.replace(/^-+\s*/, "")}` : "";
+    return `${idx + 1}. [${focus}] ${it.benahi || "-"}${arkasNote}`;
+  });
+
+  const rekomendasi =
+    `Benahi & Strategi Pendampingan (RKT/RKJP, RKJM & ARKAS):\n` +
+    benahiLines.join("\n");
 
   return { ringkasan, akar, rekomendasi };
 }
@@ -2714,10 +2918,16 @@ $("pbdExcelFile")?.addEventListener("change", async function (e) {
     const detected = extractSchoolInfoFromWorkbook(workbook, file.name);
     const extracted = extractPbdAnalysisFromWorkbook(workbook);
 
+    if (!extracted.pairs.length) {
+      $("pbdFileStatus").textContent = `⚠ Sheet rekomendasi prioritas tidak ditemukan di "${file.name}". Pastikan file adalah unduhan asli Rapor Pendidikan (.xlsx).`;
+      showToast("Struktur sheet Rapor PBD tidak cocok.", "err");
+      e.target.value = "";
+      return;
+    }
+
     let targetIdx = Number($("pbdTargetSchoolSelect")?.value || 0);
 
     if (detected.name || detected.npsn) {
-      // Pencocokan KETAT: NPSN dulu, baru nama sekolah yang sama persis
       const byNpsn = detected.npsn
         ? schoolProfiles.findIndex(p => p.npsn && String(p.npsn).trim() === String(detected.npsn).trim())
         : -1;
@@ -2730,7 +2940,6 @@ $("pbdExcelFile")?.addEventListener("change", async function (e) {
       } else if (byName !== -1) {
         targetIdx = byName;
       } else {
-        // Jangan menimpa slot sekolah lain yang sudah terisi — buat slot baru
         const curSlot = schoolProfiles[targetIdx];
         if (curSlot && (curSlot.sekolah || curSlot.npsn)) {
           const firstEmpty = schoolProfiles.findIndex(p => !p.sekolah.trim() && !p.npsn.trim());
@@ -2766,8 +2975,7 @@ $("pbdExcelFile")?.addEventListener("change", async function (e) {
     if ($("pbdAkarMasalah")) $("pbdAkarMasalah").value = narratives.akar;
     if ($("pbdRekomendasi")) $("pbdRekomendasi").value = narratives.rekomendasi;
     if ($("pbdFileStatus")) {
-      const countFound = extracted.identifikasi.length + extracted.akar.length + extracted.benahi.length;
-      $("pbdFileStatus").textContent = `✔ File "${file.name}" terbaca untuk ${schoolName}${schoolNpsn ? " (NPSN: " + schoolNpsn + ")" : ""} — ${countFound} poin Identifikasi/Refleksi/Benahi diekstrak.`;
+      $("pbdFileStatus").textContent = `✔ File "${file.name}" terbaca dari sheet "${extracted.sourceSheet}" untuk ${schoolName}${schoolNpsn ? " (NPSN: " + schoolNpsn + ")" : ""} — ${extracted.identifikasi.length} indikator prioritas & ${extracted.pairs.length} pasangan akar masalah/benahi diekstrak.`;
     }
     if ($("instSekolah") && !$("instSekolah").value.trim()) $("instSekolah").value = schoolName;
     if ($("instNpsn") && schoolNpsn && !$("instNpsn").value.trim()) $("instNpsn").value = schoolNpsn;
@@ -2775,7 +2983,7 @@ $("pbdExcelFile")?.addEventListener("change", async function (e) {
     switchActiveSchoolProfile(targetIdx);
     saveCurrentData();
     e.target.value = "";
-    showToast(`✔ Rapor PBD ${schoolName} berhasil dibedah berdasarkan isi Excel!`, "ok");
+    showToast(`✔ Rapor PBD ${schoolName} berhasil dibedah dari "${extracted.sourceSheet}"!`, "ok");
   } catch (err) {
     console.error(err);
     $("pbdFileStatus").textContent = "Gagal membaca file Excel. Pastikan format file valid (.xlsx / .xls).";
@@ -3510,8 +3718,7 @@ async function downloadDOCX() {
             ...filled.map((p, i) => new TableRow({
               children: [
                 makeCell(String(i + 1), false, null, 7),
-                makeCell(`${p.sekolah || "-"}
-NPSN: ${p.npsn || "-"}`, true, null, 24),
+                makeCell(`${p.sekolah || "-"}\nNPSN: ${p.npsn || "-"}`, true, null, 24),
                 makeCell((p.pbdRingkasan || p.pbdFileName) ? "Sudah Bedah PBD" : "Belum Unggah PBD", false, null, 19),
                 makeCell((p.prioritas || p.pbdAkarMasalah || "-").slice(0, 140), false, null, 25),
                 makeCell((p.pbdMapping && p.pbdMapping[0] ? `${p.pbdMapping[0].kegiatan} (${p.pbdMapping[0].dokumen} - ${p.pbdMapping[0].anggaran})` : (p.pbdRekomendasi || "-")).slice(0, 140), false, null, 25)
