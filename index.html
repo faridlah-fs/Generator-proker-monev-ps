@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistem Generator Program & Instrumen Pendampingan Kepengawasan</title>
-<!-- Library Ekspor XLSX (SheetJS) & PDF Langsung (html2pdf) -->
+<!-- Library Ekspor XLSX (SheetJS), PDF Langsung (html2pdf), dan Word Asli OpenXML (.docx) -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <style>
 :root {
   --navy: #143258;
@@ -746,9 +747,9 @@ footer.app-footer {
         <h1>Sistem Generator Program &amp; Instrumen Pendampingan Kepengawasan</h1>
         <p class="lead">Platform digital penyusunan Program Kerja Pengawas Sekolah, Analisis Rapor PBD, dan Instrumen Monev berbasis SPMP, SPMI &amp; Pembelajaran Mendalam.</p>
         <ul class="auth-feature-list">
-          <li><span>📘</span><div><strong>Program Pendampingan Asimetris:</strong> Terintegrasi hingga 20 sekolah binaan dengan profil mutu &amp; komitmen perubahan terpisah.</div></li>
+          <li><span>📘</span><div><strong>Program Pendampingan Asimetris:</strong> Terintegrasi hingga 20 sekolah binaan dengan pilihan Semester Ganjil, Genap, atau Satu Tahun.</div></li>
           <li><span>📊</span><div><strong>Analisis Rapor Pendidikan (.xlsx):</strong> Pencermatan otomatis indikator prioritas, akar masalah, dan rekomendasi PBD.</div></li>
-          <li><span>💾</span><div><strong>Cepat &amp; Anti-Error (Mode Lokal + Backup):</strong> Tersimpan otomatis di perangkat dan mudah dipindahkan antar-perangkat lewat file backup JSON.</div></li>
+          <li><span>📄</span><div><strong>Kompatibel di Semua Perangkat:</strong> Unduhan <code>.docx</code> (Word asli), <code>.xlsx</code> (Excel), &amp; <code>.pdf</code> terbuka mulus di PC, laptop, Android, tablet, dan HP.</div></li>
         </ul>
       </div>
       <div class="auth-brand-foot">
@@ -886,6 +887,7 @@ footer.app-footer {
     </div>
     <div class="topbar-badges">
       <span class="pill" id="badgeKodeAkses" title="Kode Akses Aktif">Akses: ----</span>
+      <span class="pill" id="badgePeriode">Semester Genap</span>
       <span class="pill" id="badgeJenjang">Jenjang: SMP</span>
       <span class="pill" id="badgeJabatan">Ahli Madya</span>
       <span class="pill sync-ok" id="badgeStorageStatus">Simpan Otomatis: Aktif</span>
@@ -948,8 +950,13 @@ footer.app-footer {
             <input id="tahunPelajaran" value="2026/2027">
           </div>
           <div class="field">
-            <label for="periode">Periode Pendampingan *</label>
-            <input id="periode" value="Semester Genap (Januari s.d. Juni 2027)">
+            <label for="periode">Periode Program Pendampingan *</label>
+            <select id="periode" onchange="onPeriodeChange(true)">
+              <option value="GANJIL">Semester Ganjil (Juli s.d. Desember)</option>
+              <option value="GENAP" selected>Semester Genap (Januari s.d. Juni)</option>
+              <option value="TAHUNAN">Satu Tahun Pelajaran (Juli s.d. Juni)</option>
+            </select>
+            <span class="hint">Menyelaraskan jadwal 6/12 bulan &amp; judul dokumen.</span>
           </div>
           <div class="field">
             <label for="tanggalDokumen">Tempat &amp; Tanggal Pengesahan</label>
@@ -1041,7 +1048,7 @@ footer.app-footer {
           </div>
         </div>
 
-        <h3>IV. Matriks Jadwal Pendampingan Semester (6 Bulan)</h3>
+        <h3 id="headingJadwal">IV. Matriks Jadwal Pendampingan (Otomatis Sesuai Periode)</h3>
         <div class="table-scroll">
           <table class="data-table">
             <thead>
@@ -1214,14 +1221,14 @@ footer.app-footer {
     <section id="sec-preview" class="view-section">
       <div class="card no-print">
         <h2>
-          <span>5. Pratinjau Dokumen Presisi &amp; Pusat Unduhan (Laptop &amp; Android)</span>
+          <span>5. Pratinjau Dokumen Presisi &amp; Pusat Unduhan (Komputer, Laptop, Android, Tablet &amp; HP)</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-sm" onclick="renderPreview('PROGRAM')">Lihat Program Pendampingan</button>
             <button type="button" class="btn btn-sm btn-teal" onclick="renderPreview('INSTRUMEN')">Lihat Instrumen Monev</button>
           </div>
         </h2>
         <p class="hint" style="margin:0 0 10px">
-          Nama file unduhan otomatis menyesuaikan jenis dokumen dan nama pengawas: <strong id="previewFileNameLabel">Program_Pendampingan_SMP - Pengawas.pdf</strong>
+          File <strong>.docx</strong> dibuat dengan format <strong>OpenXML asli</strong> agar terbuka mulus di Microsoft Word PC, Android, iPad, WPS Office &amp; Google Docs: <strong id="previewFileNameLabel">Program_Pendampingan_SMP - Pengawas.pdf</strong>
         </p>
         <div class="btn-group">
           <button type="button" class="btn btn-red" onclick="downloadPDF()">📕 Unduh PDF (.pdf)</button>
@@ -1251,6 +1258,7 @@ footer.app-footer {
     <button type="button" class="f-ai" onclick="triggerActiveAI()">✨ Isi Otomatis</button>
     <button type="button" class="f-gs" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
     <button type="button" class="f-prev" onclick="openPreview(activeDocType)">👁️ Pratinjau</button>
+    <button type="button" onclick="downloadDOCX()">📘 Word</button>
     <button type="button" onclick="downloadPDF()">📕 PDF</button>
   </div>
 </div>
@@ -1479,11 +1487,11 @@ function logoutSession() {
 $("loginKodeInput")?.addEventListener("keydown", e => { if (e.key === "Enter") handleLoginWithCode(); });
 $("loginNipInput")?.addEventListener("keydown", e => { if (e.key === "Enter") handleLoginWithCode(); });
 
-/* DATA MASTER REGULASI & BANK MONEV */
+/* DATA MASTER REGULASI, JADWAL PERIODE & BANK MONEV */
 const sectionTitles = {
   "sec-identitas": "Identitas Pengawas & Jenjang Satuan Pendidikan",
   "sec-pbd": "Analisis Rapor Pendidikan / Rekomendasi PBD (.xlsx)",
-  "sec-program": "Program Pendampingan & Pengawasan Semester",
+  "sec-program": "Program Pendampingan & Pengawasan",
   "sec-instrumen": "Instrumen Pendampingan, Monev Tematik & Observasi",
   "sec-preview": "Pratinjau Dokumen Presisi & Pusat Unduhan"
 };
@@ -1507,14 +1515,66 @@ const masterPrioritasProgram = [
   "8. Penciptaan Iklim Keamanan, Kebinekaan & Inklusivitas Satuan Pendidikan"
 ];
 
-const defaultJadwalSemester = [
-  { bulan: "Bulan ke-1", fokus: "Pemetaan Rapor Pendidikan/PBD, penyelarasan RKT/RKAS, dan kesepakatan komitmen perubahan kepala sekolah", metode: "Coaching & Fasilitasi Dialogis", keluaran: "Profil Mutu Sekolah & Komitmen Perubahan (Lampiran A)" },
-  { bulan: "Bulan ke-2", fokus: "Pendampingan perencanaan Pembelajaran Mendalam & penguatan komunitas belajar (Kombel) sekolah", metode: "Lokakarya Mini & Mentoring", keluaran: "Perangkat Ajar Pembelajaran Mendalam & Jadwal Kombel" },
-  { bulan: "Bulan ke-3", fokus: "Observasi kelas Pembelajaran Mendalam, umpan balik supervisi akademik, dan monev tengah semester", metode: "Observasi Kelas & Refleksi Pasca-Observasi", keluaran: "Catatan Observasi Kelas & Tindak Lanjut Perbaikan" },
-  { bulan: "Bulan ke-4", fokus: "Pendampingan asesmen formatif/sumatif serta pemantauan pengelolaan kinerja GTK", metode: "Telaah Dokumen & Coaching Kelompok", keluaran: "Instrumen Monev Asesmen & Kinerja GTK" },
-  { bulan: "Bulan ke-5", fokus: "Pendampingan kesiapan penilaian sumatif akhir jenjang/tahun serta evaluasi keterlaksanaan program sekolah", metode: "Monitoring & Evaluasi Tematik", keluaran: "Berita Acara & Rekomendasi Perbaikan Mutu" },
-  { bulan: "Bulan ke-6", fokus: "Evaluasi capaian akhir semester, refleksi dampak pendampingan, dan penyusunan rekomendasi semester berikutnya", metode: "Refleksi Akhir & Pelaporan Berbasis Bukti", keluaran: "Laporan Hasil Pendampingan & Rekomendasi PBD" }
-];
+const JADWAL_BY_PERIODE = {
+  GANJIL: [
+    { bulan: "Juli", fokus: "Pemetaan Rapor Pendidikan/PBD, penyelarasan RKT/RKAS, dan kesepakatan komitmen perubahan kepala sekolah", metode: "Coaching & Fasilitasi Dialogis", keluaran: "Profil Mutu Sekolah & Komitmen Perubahan (Lampiran A)" },
+    { bulan: "Agustus", fokus: "Pendampingan perencanaan Pembelajaran Mendalam & penguatan komunitas belajar (Kombel) sekolah", metode: "Lokakarya Mini & Mentoring", keluaran: "Perangkat Ajar Pembelajaran Mendalam & Jadwal Kombel" },
+    { bulan: "September", fokus: "Observasi kelas Pembelajaran Mendalam, umpan balik supervisi akademik, dan monev tengah semester", metode: "Observasi Kelas & Refleksi Pasca-Observasi", keluaran: "Catatan Observasi Kelas & Tindak Lanjut Perbaikan" },
+    { bulan: "Oktober", fokus: "Pendampingan asesmen formatif/sumatif serta pemantauan pengelolaan kinerja GTK", metode: "Telaah Dokumen & Coaching Kelompok", keluaran: "Instrumen Monev Asesmen & Kinerja GTK" },
+    { bulan: "November", fokus: "Pendampingan kesiapan penilaian sumatif akhir semester serta evaluasi keterlaksanaan program sekolah", metode: "Monitoring & Evaluasi Tematik", keluaran: "Berita Acara & Rekomendasi Perbaikan Mutu" },
+    { bulan: "Desember", fokus: "Evaluasi capaian akhir Semester Ganjil, refleksi dampak pendampingan, dan rekomendasi Semester Genap", metode: "Refleksi Akhir & Pelaporan Berbasis Bukti", keluaran: "Laporan Hasil Pendampingan Semester Ganjil" }
+  ],
+  GENAP: [
+    { bulan: "Januari", fokus: "Reviu hasil Semester Ganjil, penyelarasan RKT/RKAS, dan pembaruan komitmen perubahan kepala sekolah", metode: "Coaching & Fasilitasi Dialogis", keluaran: "Profil Mutu & Komitmen Perubahan Semester Genap" },
+    { bulan: "Februari", fokus: "Pendampingan perencanaan Pembelajaran Mendalam & penguatan komunitas belajar (Kombel) sekolah", metode: "Lokakarya Mini & Mentoring", keluaran: "Perangkat Ajar Pembelajaran Mendalam & Jadwal Kombel" },
+    { bulan: "Maret", fokus: "Observasi kelas Pembelajaran Mendalam, umpan balik supervisi akademik, dan monev tengah semester", metode: "Observasi Kelas & Refleksi Pasca-Observasi", keluaran: "Catatan Observasi Kelas & Tindak Lanjut Perbaikan" },
+    { bulan: "April", fokus: "Pendampingan asesmen formatif/sumatif akhir jenjang serta pemantauan pengelolaan kinerja GTK", metode: "Telaah Dokumen & Coaching Kelompok", keluaran: "Instrumen Monev Asesmen & Kinerja GTK" },
+    { bulan: "Mei", fokus: "Pendampingan kesiapan penilaian sumatif akhir tahun & persiapan SPMB/MPLS", metode: "Monitoring & Evaluasi Tematik", keluaran: "Berita Acara Monev Sumatif & Kesiapan SPMB" },
+    { bulan: "Juni", fokus: "Evaluasi capaian akhir tahun pelajaran, refleksi dampak pendampingan, dan rekomendasi tahun berikutnya", metode: "Refleksi Akhir & Pelaporan Berbasis Bukti", keluaran: "Laporan Hasil Pendampingan Semester Genap" }
+  ],
+  TAHUNAN: [
+    { bulan: "Juli", fokus: "Pemetaan Rapor Pendidikan/PBD & kesepakatan komitmen perubahan awal tahun", metode: "Coaching Dialogis", keluaran: "Profil Mutu & Komitmen Perubahan" },
+    { bulan: "Agustus", fokus: "Pendampingan perencanaan Pembelajaran Mendalam & aktivasi Kombel", metode: "Lokakarya Mini", keluaran: "Perangkat Ajar & Jadwal Kombel" },
+    { bulan: "September", fokus: "Observasi kelas & monev tengah Semester Ganjil", metode: "Observasi & Refleksi", keluaran: "Catatan Observasi Kelas" },
+    { bulan: "Oktober", fokus: "Pendampingan asesmen formatif & kinerja GTK tahap awal", metode: "Telaah Dokumen", keluaran: "Instrumen Monev Kinerja" },
+    { bulan: "November", fokus: "Kesiapan penilaian sumatif akhir Semester Ganjil", metode: "Monev Tematik", keluaran: "Berita Acara Monev Sumatif Ganjil" },
+    { bulan: "Desember", fokus: "Evaluasi & refleksi capaian Semester Ganjil", metode: "Refleksi Tengah Tahun", keluaran: "Laporan Tengah Tahun" },
+    { bulan: "Januari", fokus: "Tindak lanjut hasil Semester Ganjil & sinkronisasi RKT/RKAS", metode: "Coaching Perencanaan", keluaran: "Revisi Rencana Aksi Mutu" },
+    { bulan: "Februari", fokus: "Penguatan praktik Pembelajaran Mendalam siklus ke-2", metode: "Mentoring & Kombel", keluaran: "Artefak Praktik Baik Guru" },
+    { bulan: "Maret", fokus: "Observasi kelas lanjutan & umpan balik supervisi klinis", metode: "Observasi Kelas", keluaran: "Catatan Perkembangan Guru" },
+    { bulan: "April", fokus: "Pendampingan asesmen akhir jenjang & kinerja GTK akhir", metode: "Telaah Dokumen", keluaran: "Instrumen Monev Asesmen" },
+    { bulan: "Mei", fokus: "Monev penilaian sumatif akhir tahun & kesiapan SPMB/MPLS", metode: "Monev Tematik", keluaran: "Berita Acara Monev SPMB & Sumatif" },
+    { bulan: "Juni", fokus: "Evaluasi dampak satu tahun pelajaran & rekomendasi PBD baru", metode: "Refleksi Akhir Tahun", keluaran: "Laporan Tahunan Pengawas" }
+  ]
+};
+
+function getPeriodeLabel(val) {
+  if (val === "GANJIL") return "Semester Ganjil (Juli s.d. Desember)";
+  if (val === "TAHUNAN") return "Satu Tahun Pelajaran (Juli s.d. Juni)";
+  return "Semester Genap (Januari s.d. Juni)";
+}
+
+function getPeriodeShortLabel(val) {
+  if (val === "GANJIL") return "Semester Ganjil";
+  if (val === "TAHUNAN") return "1 Tahun Pelajaran";
+  return "Semester Genap";
+}
+
+function onPeriodeChange(resetJadwal = false) {
+  const val = $("periode")?.value || "GENAP";
+  if ($("badgePeriode")) $("badgePeriode").textContent = getPeriodeShortLabel(val);
+  if ($("headingJadwal")) {
+    $("headingJadwal").textContent = val === "TAHUNAN"
+      ? "IV. Matriks Jadwal Pendampingan Tahunan (12 Bulan)"
+      : `IV. Matriks Jadwal Pendampingan ${getPeriodeShortLabel(val)} (6 Bulan)`;
+  }
+  if (resetJadwal && JADWAL_BY_PERIODE[val]) {
+    renderJadwalRows(JADWAL_BY_PERIODE[val]);
+    showToast(`Jadwal otomatis diselaraskan ke ${getPeriodeLabel(val)}.`, "info");
+  }
+  saveCurrentData();
+  if ($("sec-preview")?.classList.contains("active")) renderPreview(activeDocType);
+}
 
 const dimensiProfilList = [
   "1. Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
@@ -1696,7 +1756,7 @@ function setChecked(name, values) {
   });
 }
 
-function renderJadwalRows(rows = defaultJadwalSemester) {
+function renderJadwalRows(rows = JADWAL_BY_PERIODE.GENAP) {
   const tbody = $("tbodyJadwal");
   if (!tbody) return;
   tbody.innerHTML = "";
@@ -2165,14 +2225,14 @@ function applyPbdToSchoolProfile() {
 function generateProgramAuto() {
   const jenjang = $("jenjangPendidikan").value;
   const wilayah = $("wilayahKerja").value || "Kabupaten Garut";
-  const periode = $("periode").value || "Semester Genap";
+  const periodeLabel = getPeriodeLabel($("periode").value);
 
-  $("progLatar").value = `Program ini merupakan kerangka pendampingan profesional pengawas sekolah jenjang ${jenjang} di wilayah ${wilayah} pada ${periode} yang berbasis kebutuhan satuan pendidikan, data Rapor Pendidikan/PBD, refleksi, dan bukti praktik pembelajaran.\n\nPengawasan dilaksanakan sebagai pendampingan setara dan dialogis kepada kepala sekolah untuk menguatkan kepemimpinan pembelajaran dan siklus SPMI (Permendikdasmen No. 21 Tahun 2026) serta penerapan Pembelajaran Mendalam (Permendikdasmen No. 13 Tahun 2025) tanpa mengambil alih kewenangan kepala sekolah maupun Tim Penjaminan Mutu Pendidikan Sekolah.`;
+  $("progLatar").value = `Program ini merupakan kerangka pendampingan profesional pengawas sekolah jenjang ${jenjang} di wilayah ${wilayah} pada ${periodeLabel} yang berbasis kebutuhan satuan pendidikan, data Rapor Pendidikan/PBD, refleksi, dan bukti praktik pembelajaran.\n\nPengawasan dilaksanakan sebagai pendampingan setara dan dialogis kepada kepala sekolah untuk menguatkan kepemimpinan pembelajaran dan siklus SPMI (Permendikdasmen No. 21 Tahun 2026) serta penerapan Pembelajaran Mendalam (Permendikdasmen No. 13 Tahun 2025) tanpa mengambil alih kewenangan kepala sekolah maupun Tim Penjaminan Mutu Pendidikan Sekolah.`;
   $("lampAPrioritas").value = "Peningkatan Kualitas Pembelajaran Mendalam & Penguatan Siklus SPMI";
   $("lampABaseline").value = `Rapor Pendidikan jenjang ${jenjang} menunjukkan capaian kualitas pembelajaran dan literasi/numerasi pada kategori sedang dan perlu pendampingan berkelanjutan.`;
   $("lampAAkar").value = "Supervisi akademik belum sepenuhnya berfokus pada pengalaman belajar murid serta pemanfaatan asesmen formatif belum optimal.";
   $("lampAKomitmen").value = "Kepala sekolah berkomitmen memimpin siklus supervisi klinis-dialogis dan mengaktifkan komunitas belajar mingguan.";
-  $("lampATarget").value = "Minimal 85% guru menerapkan prinsip berkesadaran, bermakna, menggembirakan pada akhir semester dibuktikan dengan catatan observasi dan artefak murid.";
+  $("lampATarget").value = "Minimal 85% guru menerapkan prinsip berkesadaran, bermakna, menggembirakan pada akhir periode dibuktikan dengan catatan observasi dan artefak murid.";
   saveCurrentSchoolProfileField();
   showToast("✨ Draf Program Pendampingan berhasil disusun!", "ok");
 }
@@ -2229,6 +2289,7 @@ function getLampiranBFromDOM() {
 function collectAllPayload() {
   syncMonevPackagesFromDOM();
   const normalizedProfiles = schoolProfiles.map(p => ({ ...p, sekolah: formatSchoolDisplay(p.sekolah, p.npsn) }));
+  const periodeKode = $("periode")?.value || "GENAP";
   return {
     kodeAkses: (localStorage.getItem(STORAGE_SESSION) || "").toUpperCase(),
     identitas: {
@@ -2238,7 +2299,8 @@ function collectAllPayload() {
       jenjangPendidikan: $("jenjangPendidikan").value,
       wilayahKerja: $("wilayahKerja").value.trim(),
       tahunPelajaran: $("tahunPelajaran").value.trim(),
-      periode: $("periode").value.trim(),
+      periodeKode,
+      periode: getPeriodeLabel(periodeKode),
       tanggalDokumen: $("tanggalDokumen").value.trim(),
       sekolahBinaan: $("sekolahBinaan").value.trim()
     },
@@ -2297,7 +2359,12 @@ function applySavedStateObject(saved) {
   if (id.jenjangPendidikan) $("jenjangPendidikan").value = id.jenjangPendidikan;
   if (id.wilayahKerja) $("wilayahKerja").value = id.wilayahKerja;
   if (id.tahunPelajaran) $("tahunPelajaran").value = id.tahunPelajaran;
-  if (id.periode) $("periode").value = id.periode;
+  if (id.periodeKode && $("periode")) $("periode").value = id.periodeKode;
+  else if (id.periode && $("periode")) {
+    if (/ganjil/i.test(id.periode)) $("periode").value = "GANJIL";
+    else if (/tahun/i.test(id.periode)) $("periode").value = "TAHUNAN";
+    else $("periode").value = "GENAP";
+  }
   if (id.tanggalDokumen) $("tanggalDokumen").value = id.tanggalDokumen;
   if (id.sekolahBinaan) $("sekolahBinaan").value = id.sekolahBinaan;
 
@@ -2353,6 +2420,7 @@ function applySavedStateObject(saved) {
     if (inst.ringkasan) $("instRingkasan").value = inst.ringkasan;
   }
 
+  onPeriodeChange(false);
   renderMonevPackages();
   syncSchoolNamesFromIdentitas();
   updateTopBadges();
@@ -2400,7 +2468,7 @@ function importBackupJSON(fileInput) {
   reader.readAsText(file);
 }
 
-/* PRATINJAU & UNDUH PDF / WORD / EXCEL */
+/* PRATINJAU & UNDUH PDF / WORD (.DOCX ASLI OPENXML) / EXCEL (.XLSX) */
 function getExportBaseFileName(docType = activeDocType) {
   const nama = ($("namaPengawas").value.trim() || "Pengawas").replace(/[\\/:*?"<>|]/g, "");
   const jenjang = $("jenjangPendidikan").value || "SMP";
@@ -2484,7 +2552,7 @@ function renderPreview(docType = activeDocType) {
       <div class="paper-section-title">III. Program Prioritas Pendampingan</div>
       <ul style="margin:4px 0 10px;padding-left:20px">${data.program.prioritasList.map(p => `<li>${escapeHTML(p)}</li>`).join("")}</ul>
 
-      <div class="paper-section-title">IV. Jadwal Pendampingan Semester</div>
+      <div class="paper-section-title">IV. Jadwal Pendampingan (${escapeHTML(id.periode)})</div>
       <table class="paper-table">
         <thead><tr><th style="width:14%">Bulan</th><th style="width:32%">Fokus Kegiatan</th><th style="width:24%">Metode</th><th style="width:30%">Keluaran Minimum</th></tr></thead>
         <tbody>${data.program.jadwal.map(j => `<tr><td><strong>${escapeHTML(j.bulan)}</strong></td><td>${escapeHTML(j.fokus)}</td><td>${escapeHTML(j.metode)}</td><td>${escapeHTML(j.keluaran)}</td></tr>`).join("")}</tbody>
@@ -2577,18 +2645,299 @@ function downloadPDF() {
   }).catch(() => window.print());
 }
 
-function downloadDOCX() {
-  renderPreview(activeDocType);
-  const content = $("paperOutput").innerHTML;
+async function downloadDOCX() {
+  const data = collectAllPayload();
+  const id = data.identitas;
   const fileName = `${getExportBaseFileName(activeDocType)}.docx`;
-  const htmlWord = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${escapeHTML(fileName)}</title><style>@page{size:21cm 29.7cm;margin:1.5cm;}body{font-family:"Times New Roman",serif;font-size:11pt;line-height:1.35;color:#111;}.paper-header{text-align:center;border-bottom:2px solid #143258;padding-bottom:8px;margin-bottom:12px;}.paper-header h2{margin:0;font-size:13pt;color:#143258;}.paper-header p{margin:2px 0;font-size:10.5pt;font-weight:bold;}.paper-section-title{font-size:11pt;font-weight:bold;color:#143258;margin:12px 0 4px;}table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:10px;}th,td{border:1px solid #333;padding:5px 6px;vertical-align:top;text-align:left;}th{background-color:#e8eef5;font-weight:bold;}.sign-box{width:100%;margin-top:20px;}.paper-doc-footer{margin-top:16px;border-top:1px solid #999;font-size:8.5pt;color:#555;}</style></head><body>${content}</body></html>`;
-  const blob = new Blob(["\ufeff", htmlWord], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = fileName;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast(`✔ File "${fileName}" berhasil diunduh!`, "ok");
+
+  if (typeof window.docx === "undefined") {
+    showToast("Pustaka Word (.docx) sedang dimuat. Silakan coba lagi sebentar.", "err");
+    return;
+  }
+
+  showToast(`Menyusun file Word asli "${fileName}"...`, "info");
+
+  try {
+    const {
+      Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+      WidthType, AlignmentType, BorderStyle
+    } = window.docx;
+
+    const borderStyle = {
+      top: { style: BorderStyle.SINGLE, size: 4, color: "333333" },
+      bottom: { style: BorderStyle.SINGLE, size: 4, color: "333333" },
+      left: { style: BorderStyle.SINGLE, size: 4, color: "333333" },
+      right: { style: BorderStyle.SINGLE, size: 4, color: "333333" }
+    };
+
+    const makeCell = (text, bold = false, bg = null, widthPct = null) =>
+      new TableCell({
+        borders: borderStyle,
+        shading: bg ? { fill: bg } : undefined,
+        width: widthPct ? { size: widthPct, type: WidthType.PERCENTAGE } : undefined,
+        margins: { top: 80, bottom: 80, left: 100, right: 100 },
+        children: String(text || "-").split("\n").map(line =>
+          new Paragraph({
+            spacing: { after: 40 },
+            children: [new TextRun({ text: line, bold, font: "Times New Roman", size: 20 })]
+          })
+        )
+      });
+
+    const makeTitle = (text, size = 26) =>
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 60 },
+        children: [new TextRun({ text, bold: true, font: "Times New Roman", size, color: "143258" })]
+      });
+
+    const makeSection = (text) =>
+      new Paragraph({
+        spacing: { before: 220, after: 80 },
+        children: [new TextRun({ text, bold: true, font: "Times New Roman", size: 22, color: "143258" })]
+      });
+
+    const children = [];
+
+    if (activeDocType === "PROGRAM") {
+      children.push(
+        makeTitle("PROGRAM PENDAMPINGAN DAN PENGAWASAN", 28),
+        makeTitle(`Peningkatan Mutu Pembelajaran Mendalam & Penjaminan Mutu Jenjang ${id.jenjangPendidikan}`, 22),
+        makeTitle(`Tahun Pelajaran ${id.tahunPelajaran} • ${id.periode}`, 20),
+        new Paragraph({ text: "", spacing: { after: 120 } }),
+
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({ children: [makeCell("Wilayah Kerja", true, "E8EEF5", 30), makeCell(id.wilayahKerja, false, null, 70)] }),
+            new TableRow({ children: [makeCell("Jenjang / Jabatan Pengawas", true, "E8EEF5", 30), makeCell(`${id.jenjangPendidikan} / ${id.jabatanPengawas}`, false, null, 70)] }),
+            new TableRow({ children: [makeCell("Nama Pengawas Sekolah", true, "E8EEF5", 30), makeCell(`${id.namaPengawas || "-"} (NIP. ${id.nipPengawas || "-"})`, false, null, 70)] }),
+            new TableRow({ children: [makeCell("Satuan Pendidikan Binaan", true, "E8EEF5", 30), makeCell(id.sekolahBinaan || "-", false, null, 70)] })
+          ]
+        }),
+
+        makeSection("I. LATAR BELAKANG & PERAN PENDAMPINGAN"),
+        ...String(data.program.latarBelakang || "-").split("\n").map(line =>
+          new Paragraph({ spacing: { after: 80 }, children: [new TextRun({ text: line, font: "Times New Roman", size: 22 })] })
+        ),
+
+        makeSection("II. TUJUAN PENDAMPINGAN"),
+        ...data.program.tujuanList.map((t, i) =>
+          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: `${i + 1}. ${t}`, font: "Times New Roman", size: 22 })] })
+        ),
+
+        makeSection("III. PROGRAM PRIORITAS PENDAMPINGAN"),
+        ...data.program.prioritasList.map(p =>
+          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: `• ${p}`, font: "Times New Roman", size: 22 })] })
+        ),
+
+        makeSection(`IV. JADWAL PENDAMPINGAN (${id.periode})`),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                makeCell("Bulan", true, "E8EEF5", 15),
+                makeCell("Fokus Kegiatan", true, "E8EEF5", 32),
+                makeCell("Metode", true, "E8EEF5", 23),
+                makeCell("Keluaran Minimum", true, "E8EEF5", 30)
+              ]
+            }),
+            ...data.program.jadwal.map(j => new TableRow({
+              children: [
+                makeCell(j.bulan, true, null, 15),
+                makeCell(j.fokus, false, null, 32),
+                makeCell(j.metode, false, null, 23),
+                makeCell(j.keluaran, false, null, 30)
+              ]
+            }))
+          ]
+        }),
+
+        makeSection("V. RENCANA PAKET MONITORING & EVALUASI (MONEV)"),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                makeCell("No", true, "E8EEF5", 8),
+                makeCell("Jenis / Fokus Instrumen Monev", true, "E8EEF5", 44),
+                makeCell("Jadwal Pelaksanaan", true, "E8EEF5", 24),
+                makeCell("Tautan Bukti Fisik", true, "E8EEF5", 24)
+              ]
+            }),
+            ...data.program.rencanaMonevList.map(m => new TableRow({
+              children: [
+                makeCell(String(m.urutan), false, null, 8),
+                makeCell(m.jenis, true, null, 44),
+                makeCell(m.jadwal, false, null, 24),
+                makeCell(m.linkBukti || "-", false, null, 24)
+              ]
+            }))
+          ]
+        })
+      );
+
+      const filledSchools = schoolProfiles.filter(p =>
+        (p.sekolah || "").trim() || (p.prioritas || "").trim() || (p.baseline || "").trim() || (p.akar || "").trim() || (p.komitmen || "").trim() || (p.target || "").trim()
+      );
+      const schoolsToPrint = filledSchools.length ? filledSchools : [schoolProfiles[0]];
+
+      children.push(makeSection("VI. LAMPIRAN A: PROFIL MUTU & KOMITMEN PERUBAHAN PER SEKOLAH"));
+      schoolsToPrint.forEach((p, idx) => {
+        const dispName = formatSchoolDisplay(p.sekolah, p.npsn) || "-";
+        children.push(
+          new Paragraph({
+            spacing: { before: 120, after: 40 },
+            children: [new TextRun({ text: `Sekolah Binaan ke-${p.index || (idx + 1)}: ${dispName}`, bold: true, font: "Times New Roman", size: 21, color: "143258" })]
+          }),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({ children: [makeCell("Nama Sekolah / NPSN", true, "E8EEF5", 32), makeCell(dispName, false, null, 68)] }),
+              new TableRow({ children: [makeCell("Prioritas Mutu", true, "E8EEF5", 32), makeCell(p.prioritas || "-", false, null, 68)] }),
+              new TableRow({ children: [makeCell("Baseline Rapor Pendidikan", true, "E8EEF5", 32), makeCell(p.baseline || "-", false, null, 68)] }),
+              new TableRow({ children: [makeCell("Akar Masalah Tervalidasi", true, "E8EEF5", 32), makeCell(p.akar || "-", false, null, 68)] }),
+              new TableRow({ children: [makeCell("Komitmen Perubahan Kepsek", true, "E8EEF5", 32), makeCell(p.komitmen || "-", false, null, 68)] }),
+              new TableRow({ children: [makeCell("Target Semester & Bukti", true, "E8EEF5", 32), makeCell(p.target || "-", false, null, 68)] })
+            ]
+          })
+        );
+      });
+
+      children.push(
+        makeSection("VII. LAMPIRAN B: CATATAN PENDAMPINGAN & BUKTI FISIK"),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                makeCell("Tanggal & Fokus", true, "E8EEF5", 16),
+                makeCell("Bukti / Temuan", true, "E8EEF5", 24),
+                makeCell("Refleksi", true, "E8EEF5", 22),
+                makeCell("Kesepakatan & PIC", true, "E8EEF5", 20),
+                makeCell("Link Bukti", true, "E8EEF5", 18)
+              ]
+            }),
+            ...data.program.lampiranB.map(c => new TableRow({
+              children: [
+                makeCell(c.tanggal || "-", false, null, 16),
+                makeCell(c.bukti || "-", false, null, 24),
+                makeCell(c.refleksi || "-", false, null, 22),
+                makeCell(c.kesepakatan || "-", false, null, 20),
+                makeCell(c.linkBukti || "-", false, null, 18)
+              ]
+            }))
+          ]
+        })
+      );
+    } else {
+      const inst = data.instrumen;
+      children.push(
+        makeTitle("INSTRUMEN PENDAMPINGAN, MONITORING, DAN EVALUASI TERPADU", 26),
+        makeTitle(`Jenjang ${id.jenjangPendidikan} • Tahun Pelajaran ${id.tahunPelajaran} • ${id.periode}`, 20),
+        new Paragraph({ text: "", spacing: { after: 120 } }),
+
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({ children: [makeCell("Nama Sekolah / NPSN", true, "E8EEF5", 30), makeCell(`${inst.namaSekolah || "-"} / ${inst.npsn || "-"}`, false, null, 70)] }),
+            new TableRow({ children: [makeCell("Kepala Sekolah", true, "E8EEF5", 30), makeCell(inst.kepalaSekolah || "-", false, null, 70)] }),
+            new TableRow({ children: [makeCell("Pengawas Sekolah", true, "E8EEF5", 30), makeCell(`${id.namaPengawas || "-"} (${id.jabatanPengawas})`, false, null, 70)] }),
+            new TableRow({ children: [makeCell("Tanggal & Tahap SPMI", true, "E8EEF5", 30), makeCell(`${inst.tanggalPendampingan || "-"} — Tahap: ${inst.tahapPendampingan}`, false, null, 70)] }),
+            new TableRow({ children: [makeCell("Fokus Prioritas Mutu", true, "E8EEF5", 30), makeCell(inst.fokusPrioritas || "-", false, null, 70)] })
+          ]
+        })
+      );
+
+      (inst.paketMonevList || []).forEach((pkg, pIdx) => {
+        const stat = computeMonevScoreSummary(pkg.rows || []);
+        children.push(
+          makeSection(`PAKET MONEV KE-${pIdx + 1}: ${pkg.title}`),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  makeCell("Aspek / Komponen", true, "E8EEF5", 22),
+                  makeCell("Indikator", true, "E8EEF5", 36),
+                  makeCell("Skor", true, "E8EEF5", 10),
+                  makeCell("Bukti & Catatan Faktual", true, "E8EEF5", 32)
+                ]
+              }),
+              ...(pkg.rows || []).map(r => new TableRow({
+                children: [
+                  makeCell(r.aspek, true, null, 22),
+                  makeCell(r.indikator, false, null, 36),
+                  makeCell(String(r.skor || "-"), true, null, 10),
+                  makeCell(r.bukti || "-", false, null, 32)
+                ]
+              })),
+              new TableRow({
+                children: [
+                  makeCell(`Rata-Rata (${stat.count} teramati)`, true, "F8FAFC", 58),
+                  makeCell(String(stat.avg), true, "F8FAFC", 10),
+                  makeCell(`Kategori: ${stat.label}`, true, "F8FAFC", 32)
+                ]
+              })
+            ]
+          })
+        );
+      });
+
+      children.push(
+        makeSection("DIMENSI PROFIL LULUSAN YANG DIKEMBANGKAN"),
+        new Paragraph({ spacing: { after: 80 }, children: [new TextRun({ text: inst.dimensiProfil.join("; ") || "-", font: "Times New Roman", size: 22 })] }),
+        makeSection("ANALISIS TEMUAN, AKAR MASALAH & RTL"),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({ children: [makeCell("Wawancara Reflektif", true, "E8EEF5", 30), makeCell(inst.wawancara || "-", false, null, 70)] }),
+            new TableRow({ children: [makeCell("Fakta & Akar Masalah", true, "E8EEF5", 30), makeCell(inst.akarMasalah || "-", false, null, 70)] }),
+            new TableRow({ children: [makeCell("Rencana Tindak Lanjut (RTL)", true, "E8EEF5", 30), makeCell(inst.rtl || "-", false, null, 70)] }),
+            new TableRow({ children: [makeCell("Ringkasan Praktik Baik", true, "E8EEF5", 30), makeCell(inst.ringkasan || "-", false, null, 70)] })
+          ]
+        })
+      );
+    }
+
+    // Blok Tanda Tangan
+    children.push(
+      new Paragraph({ text: "", spacing: { before: 300 } }),
+      new Paragraph({
+        alignment: AlignmentType.RIGHT,
+        children: [new TextRun({ text: id.tanggalDokumen || `${id.wilayahKerja || "Garut"}, .................... 2027`, font: "Times New Roman", size: 22 })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.RIGHT,
+        children: [new TextRun({ text: `${id.jabatanPengawas},`, font: "Times New Roman", size: 22 })]
+      }),
+      new Paragraph({ text: "", spacing: { before: 600 } }),
+      new Paragraph({
+        alignment: AlignmentType.RIGHT,
+        children: [new TextRun({ text: id.namaPengawas || "........................................", bold: true, font: "Times New Roman", size: 22 })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.RIGHT,
+        children: [new TextRun({ text: `NIP. ${id.nipPengawas || "........................................"}`, font: "Times New Roman", size: 22 })]
+      })
+    );
+
+    const doc = new Document({ sections: [{ properties: {}, children }] });
+    const blob = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`✔ File Word asli "${fileName}" berhasil diunduh & kompatibel di semua perangkat!`, "ok");
+  } catch (err) {
+    console.error(err);
+    showToast("Gagal membuat file .docx. Coba gunakan unduh PDF atau Excel.", "err");
+  }
 }
 
 function downloadXLSX() {
@@ -2661,6 +3010,7 @@ function downloadXLSX() {
 function updateTopBadges() {
   if ($("badgeJenjang")) $("badgeJenjang").textContent = "Jenjang: " + ($("jenjangPendidikan")?.value || "SMP");
   if ($("badgeJabatan")) $("badgeJabatan").textContent = ($("jabatanPengawas")?.value || "").replace("Pengawas Sekolah ", "");
+  if ($("badgePeriode")) $("badgePeriode").textContent = getPeriodeShortLabel($("periode")?.value || "GENAP");
 }
 
 function openResetModal() { const m = $("resetModalOverlay"); if (m) m.style.display = "flex"; }
@@ -2679,7 +3029,7 @@ $("sekolahBinaan")?.addEventListener("input", () => {
   saveCurrentData();
 });
 
-["namaPengawas", "nipPengawas", "wilayahKerja", "tahunPelajaran", "periode", "tanggalDokumen",
+["namaPengawas", "nipPengawas", "wilayahKerja", "tahunPelajaran", "tanggalDokumen",
  "progLatar", "instSekolah", "instNpsn", "instKepsek", "instTanggal", "instTahap", "instFokus",
  "instWawancara", "instAkarMasalah", "instRtl", "instRingkasan", "pbdRingkasan", "pbdAkarMasalah", "pbdRekomendasi"
 ].forEach(id => {
@@ -2692,7 +3042,7 @@ $("sekolahBinaan")?.addEventListener("input", () => {
   renderCheckboxes("progTujuanList", masterTujuanProgram, "progTujuan");
   renderCheckboxes("progPrioritasList", masterPrioritasProgram, "progPrioritas");
   renderCheckboxes("dimensiProfilList", dimensiProfilList, "dimensiProfil");
-  renderJadwalRows();
+  renderJadwalRows(JADWAL_BY_PERIODE.GENAP);
   addCatatanRow({ tanggal: "Januari 2027 - Pemetaan Awal", bukti: "Rapor Pendidikan & RKT", refleksi: "Kesenjangan numerasi & refleksi pembelajaran", kesepakatan: "Penguatan Kombel & supervisi klinis (PIC: Kepala Sekolah)", linkBukti: "" });
   renderSchoolSelectors();
 
@@ -2710,6 +3060,7 @@ $("sekolahBinaan")?.addEventListener("input", () => {
       autoFillCodeByNip(lastNip);
     }
   }
+  onPeriodeChange(false);
   renderMonevPackages();
   syncSchoolNamesFromIdentitas();
   onSelectPbdTargetSchool(0, false);
