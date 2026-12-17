@@ -1153,7 +1153,7 @@ footer.app-footer {
               <input id="tanggalDokumen" placeholder="Contoh: Garut, 15 Januari 2027">
             </div>
             <div class="field full">
-              <label for="sekolahBinaan">Daftar Satuan Pendidikan Binaan (Maksimal 20 Sekolah) * <span class="hint">(Satu sekolah per baris — otomatis mengisi pilihan pada Analisis PBD, Program Pendampingan &amp; Instrumen Monev, serta terisi otomatis saat mengunggah file Rapor PBD Excel)</span></label>
+              <label for="sekolahBinaan">Daftar Satuan Pendidikan Binaan (Tanpa Batas) * <span class="hint">(Satu sekolah per baris — otomatis mengisi pilihan pada Analisis PBD, Program Pendampingan &amp; Instrumen Monev, serta terisi otomatis saat mengunggah file Rapor PBD Excel)</span></label>
               <textarea id="sekolahBinaan" rows="5" placeholder="SMP Negeri 1 Tarogong Kidul (20209123)&#10;SMP Negeri 2 Garut&#10;SMP Swasta ..."></textarea>
             </div>
           </div>
@@ -1184,7 +1184,7 @@ footer.app-footer {
 
           <div class="grid-3">
             <div class="field">
-              <label for="pbdTargetSchoolSelect">Pilih Daftar Sekolah Binaan (1–20)</label>
+              <label for="pbdTargetSchoolSelect">Pilih Daftar Sekolah Binaan</label>
               <select id="pbdTargetSchoolSelect" onchange="onSelectPbdTargetSchool(Number(this.value))"></select>
             </div>
             <div class="field">
@@ -1256,7 +1256,7 @@ footer.app-footer {
             </table>
           </div>
 
-          <h3>V. Lampiran A: Profil Mutu &amp; Komitmen Perubahan Per Sekolah Binaan (1–20 Sekolah)</h3>
+          <h3>V. Lampiran A: Profil Mutu &amp; Komitmen Perubahan Per Sekolah Binaan</h3>
           <div class="school-switcher-box">
             <div class="grid-2" style="align-items:end">
               <div class="field">
@@ -1264,7 +1264,10 @@ footer.app-footer {
                 <select id="activeSchoolSelector" onchange="switchActiveSchoolProfile(Number(this.value))" style="background:#fff"></select>
               </div>
               <div class="field">
-                <span class="hint">Klik nomor sekolah di bawah untuk berpindah antar-sekolah binaan. Data tersimpan terpisah per sekolah dan tercetak berurutan ke bawah.</span>
+                <span class="hint">Hanya menampilkan sekolah binaan yang sudah diisi. Klik tombol di bawah untuk berpindah atau tambah slot baru.</span>
+                <div style="padding:0 11px 8px">
+                  <button type="button" class="btn btn-green btn-sm" onclick="addNewSchoolSlot()">＋ Tambah Sekolah Binaan</button>
+                </div>
               </div>
             </div>
             <div class="school-pills" id="schoolPillsContainer"></div>
@@ -1332,7 +1335,7 @@ footer.app-footer {
         <div class="card-body">
           <div class="grid-3">
             <div class="field">
-              <label for="instSchoolSelector">Pilih Cepat dari Sekolah Binaan (1–20)</label>
+              <label for="instSchoolSelector">Pilih Cepat dari Sekolah Binaan</label>
               <select id="instSchoolSelector" onchange="onSelectInstrumenSchool(Number(this.value))"></select>
             </div>
             <div class="field">
@@ -1530,7 +1533,6 @@ const STORAGE_PREFIX = "kepengawasan_ifs_data_";
 const STORAGE_ACCOUNTS = "kepengawasan_ifs_accounts_v3";
 const STORAGE_SESSION = "kepengawasan_ifs_active_code_v3";
 const STORAGE_LAST_NIP = "kepengawasan_ifs_last_nip_v3";
-const MAX_SCHOOLS = 20;
 const $ = id => document.getElementById(id);
 
 let currentGeneratedCode = "";
@@ -1922,16 +1924,51 @@ const MONEV_BANK = {
   }
 };
 
-let schoolProfiles = Array.from({ length: MAX_SCHOOLS }, (_, idx) => ({
-  index: idx + 1,
-  sekolah: "",
-  npsn: "",
-  prioritas: "",
-  baseline: "",
-  akar: "",
-  komitmen: "",
-  target: ""
-}));
+function createEmptySchoolProfile(idx) {
+  return {
+    index: idx + 1,
+    sekolah: "",
+    npsn: "",
+    prioritas: "",
+    baseline: "",
+    akar: "",
+    komitmen: "",
+    target: ""
+  };
+}
+
+let schoolProfiles = [createEmptySchoolProfile(0)];
+
+function isSchoolProfileFilled(p) {
+  if (!p) return false;
+  return Boolean(
+    (p.sekolah || "").trim() ||
+    (p.npsn || "").trim() ||
+    (p.prioritas || "").trim() ||
+    (p.baseline || "").trim() ||
+    (p.akar || "").trim() ||
+    (p.komitmen || "").trim() ||
+    (p.target || "").trim()
+  );
+}
+
+function getVisibleSchoolIndices() {
+  const filled = [];
+  schoolProfiles.forEach((p, idx) => {
+    if (isSchoolProfileFilled(p)) filled.push(idx);
+  });
+  return filled.length ? filled : [0];
+}
+
+function addNewSchoolSlot() {
+  saveCurrentSchoolProfileField();
+  const newIdx = schoolProfiles.length;
+  schoolProfiles.push(createEmptySchoolProfile(newIdx));
+  activeSchoolIndex = newIdx;
+  loadActiveSchoolProfileToForm();
+  renderSchoolSelectors();
+  showToast(`Slot Sekolah ke-${newIdx + 1} ditambahkan. Silakan isi nama sekolah.`, "info");
+}
 
 let monevPackages = [createMonevPackageObject("SPMI_PM")];
 
@@ -2245,28 +2282,38 @@ function changeMonevPackageType(idx, newTypeKey) {
 /* SINKRONISASI MULTI-SEKOLAH (1 - 20 SEKOLAH) */
 function syncSchoolNamesFromIdentitas() {
   const rawLines = ($("sekolahBinaan")?.value || "").split("\n").map(s => s.trim()).filter(Boolean);
-  for (let i = 0; i < MAX_SCHOOLS; i++) {
+
+  while (schoolProfiles.length < rawLines.length) {
+    schoolProfiles.push(createEmptySchoolProfile(schoolProfiles.length));
+  }
+
+  for (let i = 0; i < schoolProfiles.length; i++) {
+    schoolProfiles[i].index = i + 1;
     if (rawLines[i]) {
       const parsed = parseSchoolLine(rawLines[i]);
       schoolProfiles[i].sekolah = parsed.name;
       if (parsed.npsn) schoolProfiles[i].npsn = parsed.npsn;
     } else {
-      const hasDetail = Boolean((schoolProfiles[i].prioritas || schoolProfiles[i].baseline || schoolProfiles[i].akar).trim());
+      const hasDetail = Boolean((schoolProfiles[i].prioritas || schoolProfiles[i].baseline || schoolProfiles[i].akar || schoolProfiles[i].komitmen || schoolProfiles[i].target).trim());
       if (!hasDetail) {
         schoolProfiles[i].sekolah = "";
         schoolProfiles[i].npsn = "";
       }
     }
   }
+
+  if (!schoolProfiles.length) schoolProfiles.push(createEmptySchoolProfile(0));
+  if (activeSchoolIndex >= schoolProfiles.length) activeSchoolIndex = 0;
+
   renderSchoolSelectors();
   loadActiveSchoolProfileToForm();
 }
 
 function syncSchoolProfilesToIdentitasTextarea() {
   const lines = [];
-  for (let i = 0; i < MAX_SCHOOLS; i++) {
+  for (let i = 0; i < schoolProfiles.length; i++) {
     const p = schoolProfiles[i];
-    if (p.sekolah && p.sekolah.trim()) lines.push(formatSchoolDisplay(p.sekolah.trim(), p.npsn.trim()));
+    if (p.sekolah && p.sekolah.trim()) lines.push(formatSchoolDisplay(p.sekolah.trim(), (p.npsn || "").trim()));
   }
   if ($("sekolahBinaan")) $("sekolahBinaan").value = lines.join("\n");
 }
@@ -2285,10 +2332,16 @@ function renderSchoolSelectors() {
   if (selInst) selInst.innerHTML = "";
   if (pillsBox) pillsBox.innerHTML = "";
 
-  for (let i = 0; i < MAX_SCHOOLS; i++) {
+  const visibleIndices = getVisibleSchoolIndices();
+  if (!visibleIndices.includes(activeSchoolIndex) && schoolProfiles[activeSchoolIndex]) {
+    visibleIndices.push(activeSchoolIndex);
+  }
+
+  visibleIndices.forEach((i, displayOrder) => {
     const p = schoolProfiles[i];
     const disp = formatSchoolDisplay(p.sekolah, p.npsn);
-    const labelName = disp ? `Sekolah ${i + 1}: ${disp}` : `Sekolah ke-${i + 1} (Belum diisi)`;
+    const nomorUrut = displayOrder + 1;
+    const labelName = disp ? `Sekolah ${nomorUrut}: ${disp}` : `Sekolah ke-${nomorUrut} (Baru)`;
 
     [selProg, selPbd, selInst].forEach(sel => {
       if (!sel) return;
@@ -2303,16 +2356,16 @@ function renderSchoolSelectors() {
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = `school-pill-btn ${hasContent ? "has-data" : ""} ${i === activeSchoolIndex ? "active" : ""}`;
-      pill.textContent = p.sekolah ? `${i + 1}. ${p.sekolah.substring(0, 18)}` : `S-${i + 1}`;
+      pill.textContent = p.sekolah ? `${nomorUrut}. ${p.sekolah.substring(0, 18)}` : `S-${nomorUrut}`;
       pill.title = labelName;
       pill.onclick = () => switchActiveSchoolProfile(i);
       pillsBox.appendChild(pill);
     }
-  }
+  });
 
   if (selProg) selProg.value = activeSchoolIndex;
-  if (selPbd) selPbd.value = prevPbd;
-  if (selInst) selInst.value = prevInst;
+  if (selPbd) selPbd.value = visibleIndices.includes(prevPbd) ? prevPbd : visibleIndices[0];
+  if (selInst) selInst.value = visibleIndices.includes(prevInst) ? prevInst : visibleIndices[0];
 }
 
 function onSelectPbdTargetSchool(idx, overwriteIfFilled = true) {
@@ -2374,7 +2427,7 @@ function saveCurrentSchoolProfileField() {
 
 function switchActiveSchoolProfile(idx) {
   saveCurrentSchoolProfileField();
-  activeSchoolIndex = Math.max(0, Math.min(MAX_SCHOOLS - 1, idx));
+  activeSchoolIndex = Math.max(0, Math.min(schoolProfiles.length - 1, idx));
   loadActiveSchoolProfileToForm();
   renderSchoolSelectors();
 }
@@ -2443,7 +2496,12 @@ $("pbdExcelFile")?.addEventListener("change", async function (e) {
       if (existingIdx !== -1) targetIdx = existingIdx;
       else if (schoolProfiles[targetIdx]?.sekolah && isValidSchoolCandidate(schoolProfiles[targetIdx].sekolah)) {
         const firstEmpty = schoolProfiles.findIndex(p => !p.sekolah.trim());
-        if (firstEmpty !== -1) targetIdx = firstEmpty;
+        if (firstEmpty !== -1) {
+          targetIdx = firstEmpty;
+        } else {
+          targetIdx = schoolProfiles.length;
+          schoolProfiles.push(createEmptySchoolProfile(targetIdx));
+        }
       }
 
       schoolProfiles[targetIdx].sekolah = detected.name;
@@ -2660,7 +2718,7 @@ function applySavedStateObject(saved) {
     if (Array.isArray(saved.program.tujuanList)) setChecked("progTujuan", saved.program.tujuanList);
     if (Array.isArray(saved.program.prioritasList)) setChecked("progPrioritas", saved.program.prioritasList);
     if (Array.isArray(saved.program.jadwal) && saved.program.jadwal.length) renderJadwalRows(saved.program.jadwal);
-    if (Array.isArray(saved.program.lampiranAList) && saved.program.lampiranAList.length === MAX_SCHOOLS) {
+    if (Array.isArray(saved.program.lampiranAList) && saved.program.lampiranAList.length > 0) {
       schoolProfiles = saved.program.lampiranAList.map((p, idx) => {
         const parsed = parseSchoolLine(p.sekolah || "");
         return {
@@ -3254,7 +3312,7 @@ function downloadXLSX() {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
     ["Urutan", "Nama Sekolah", "NPSN", "Prioritas Mutu", "Baseline Rapor", "Akar Masalah", "Komitmen Kepsek", "Target Semester"],
     ...schoolProfiles.filter(p => p.sekolah || p.prioritas || p.baseline).map(p => [`Sekolah ke-${p.index}`, p.sekolah, p.npsn, p.prioritas, p.baseline, p.akar, p.komitmen, p.target])
-  ]), "Profil_20_Sekolah");
+  ]), "Profil_Sekolah_Binaan");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
     ["Tanggal & Fokus", "Bukti / Temuan Faktual", "Refleksi / Analisis", "Kesepakatan, PIC & Tenggat", "Link Bukti Fisik"],
     ...data.program.lampiranB.map(c => [c.tanggal, c.bukti, c.refleksi, c.kesepakatan, c.linkBukti])
