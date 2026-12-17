@@ -250,7 +250,7 @@ main {
 }
 .card-body {
   padding: 20px 22px 22px;
-  background: #fcfdff;
+  background: #f1f5f9;
 }
 
 /* Tema warna berbeda & teduh untuk tiap halaman */
@@ -296,19 +296,47 @@ main {
 
 /* Sub-judul beraksen pita warna lembut di dalam card-body */
 .card-body h3 {
-  margin: 18px 0 10px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-left-width: 5px;
+  margin: 20px 0 12px;
   font-size: 0.94rem;
   font-weight: 700;
   color: var(--navy);
   background: #f1f5f9;
-  border-left: 4px solid var(--blue);
-  padding: 7px 12px;
-  border-radius: 0 7px 7px 0;
+  border-left-color: var(--blue);
 }
-.card.theme-teal .card-body h3 { background: #f0fdfa; border-left-color: #0f766e; color: #115e59; }
-.card.theme-indigo .card-body h3 { background: #eef2ff; border-left-color: #4338ca; color: #312e81; }
-.card.theme-sage .card-body h3 { background: #f0fdf4; border-left-color: #15803d; color: #14532d; }
-.card.theme-amber .card-body h3 { background: #fffbeb; border-left-color: #b45309; color: #78350f; }
+.card.theme-blue .card-body h3 {
+  background: linear-gradient(90deg, #bfdbfe 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+  border-left-color: #1e40af;
+  color: #1e3a8a;
+}
+.card.theme-teal .card-body h3 {
+  background: linear-gradient(90deg, #99f6e4 0%, #f0fdfa 100%);
+  border-color: #5eead4;
+  border-left-color: #0f766e;
+  color: #115e59;
+}
+.card.theme-indigo .card-body h3 {
+  background: linear-gradient(90deg, #c7d2fe 0%, #eef2ff 100%);
+  border-color: #a5b4fc;
+  border-left-color: #4338ca;
+  color: #312e81;
+}
+.card.theme-sage .card-body h3 {
+  background: linear-gradient(90deg, #bbf7d0 0%, #f0fdf4 100%);
+  border-color: #86efac;
+  border-left-color: #15803d;
+  color: #14532d;
+}
+.card.theme-amber .card-body h3 {
+  background: linear-gradient(90deg, #fde68a 0%, #fffbeb 100%);
+  border-color: #fcd34d;
+  border-left-color: #b45309;
+  color: #78350f;
+}
 
 .reg-banner {
   background: linear-gradient(90deg, #eff6ff, #f0fdfa);
@@ -324,9 +352,57 @@ main {
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.field { display: flex; flex-direction: column; gap: 5px; }
+
+/* Pembungkus tiap pasangan Label + Isian tampil seperti kartu mini elegan */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
 .field.full { grid-column: 1 / -1; }
 label { font-weight: 600; font-size: 0.85rem; color: #334155; }
+
+/* Sub-judul / Label kolom diberi pita warna lembut berbeda di tiap halaman */
+.field > label {
+  margin: 0;
+  padding: 7px 11px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  border-bottom: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+.card.theme-blue .field > label {
+  background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 100%);
+  color: #1e3a8a;
+  border-bottom-color: #bfdbfe;
+}
+.card.theme-teal .field > label {
+  background: linear-gradient(90deg, #ccfbf1 0%, #f0fdfa 100%);
+  color: #115e59;
+  border-bottom-color: #99f6e4;
+}
+.card.theme-indigo .field > label {
+  background: linear-gradient(90deg, #e0e7ff 0%, #eef2ff 100%);
+  color: #312e81;
+  border-bottom-color: #c7d2fe;
+}
+.card.theme-sage .field > label {
+  background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%);
+  color: #14532d;
+  border-bottom-color: #bbf7d0;
+}
+.card.theme-amber .field > label {
+  background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
+  color: #78350f;
+  border-bottom-color: #fde68a;
+}
+
 input, select, textarea {
   width: 100%;
   padding: 8px 10px;
@@ -344,6 +420,34 @@ input:focus, select:focus, textarea:focus {
 }
 textarea { min-height: 70px; resize: vertical; }
 .hint { font-size: 0.78rem; color: var(--muted); }
+
+/* Kotak isian di bawah sub-judul dibuat putih bersih & tanpa dobel border */
+.field > input,
+.field > select,
+.field > textarea {
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  padding: 9px 11px;
+}
+.field > input:focus,
+.field > select:focus,
+.field > textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(31, 92, 153, 0.25);
+  background: #fcfdff;
+}
+.field > .hint {
+  padding: 4px 11px 7px;
+  background: #f8fafc;
+  border-top: 1px dashed #e2e8f0;
+  margin: 0;
+}
+.field > .check-box-list {
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+}
 
 /* CHECKBOX LIST */
 .check-box-list {
@@ -808,125 +912,6 @@ footer.app-footer {
   .paper-table tr { page-break-inside: avoid; break-inside: avoid; }
   .paper-table th { background: #e8eef5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
-  /* PEMBEDA WARNA ANTARA SUB-JUDUL / LABEL DENGAN KOTAK ISIAN */
-.card-body {
-  background: #f1f5f9; /* Latar belakang luar sedikit abu-abu biru teduh */
-}
-
-/* Pembungkus tiap pasangan Label + Isian tampil seperti kartu mini elegan */
-.field {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  overflow: hidden;
-  gap: 0;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-/* Sub-judul / Label kolom diberi pita warna lembut berbeda di tiap halaman */
-.field > label {
-  margin: 0;
-  padding: 7px 11px;
-  font-size: 0.83rem;
-  font-weight: 700;
-  border-bottom: 1px solid #cbd5e1;
-  background: #e2e8f0;
-  color: #1e293b;
-}
-
-/* Paduan warna khusus tiap halaman agar variatif, teduh & elegan */
-.card.theme-blue .field > label {
-  background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 100%);
-  color: #1e3a8a;
-  border-bottom-color: #bfdbfe;
-}
-.card.theme-teal .field > label {
-  background: linear-gradient(90deg, #ccfbf1 0%, #f0fdfa 100%);
-  color: #115e59;
-  border-bottom-color: #99f6e4;
-}
-.card.theme-indigo .field > label {
-  background: linear-gradient(90deg, #e0e7ff 0%, #eef2ff 100%);
-  color: #312e81;
-  border-bottom-color: #c7d2fe;
-}
-.card.theme-sage .field > label {
-  background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%);
-  color: #14532d;
-  border-bottom-color: #bbf7d0;
-}
-.card.theme-amber .field > label {
-  background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
-  color: #78350f;
-  border-bottom-color: #fde68a;
-}
-
-/* Kotak isian di bawah sub-judul dibuat putih bersih & tanpa dobel border */
-.field > input,
-.field > select,
-.field > textarea {
-  border: 0;
-  border-radius: 0;
-  background: #ffffff;
-  padding: 9px 11px;
-}
-.field > input:focus,
-.field > select:focus,
-.field > textarea:focus {
-  outline: none;
-  box-shadow: inset 0 0 0 2px rgba(31, 92, 153, 0.25);
-  background: #fcfdff;
-}
-.field > .hint {
-  padding: 4px 11px 7px;
-  background: #f8fafc;
-  border-top: 1px dashed #e2e8f0;
-  margin: 0;
-}
-.field > .check-box-list {
-  border: 0;
-  border-radius: 0;
-  background: #ffffff;
-}
-
-/* Pita sub-judul bagian (h3) dibuat lebih tegas dan bergradasi lembut */
-.card-body h3 {
-  padding: 9px 14px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  border-left-width: 5px;
-  margin: 20px 0 12px;
-}
-.card.theme-blue .card-body h3 {
-  background: linear-gradient(90deg, #bfdbfe 0%, #eff6ff 100%);
-  border-color: #93c5fd;
-  border-left-color: #1e40af;
-  color: #1e3a8a;
-}
-.card.theme-teal .card-body h3 {
-  background: linear-gradient(90deg, #99f6e4 0%, #f0fdfa 100%);
-  border-color: #5eead4;
-  border-left-color: #0f766e;
-  color: #115e59;
-}
-.card.theme-indigo .card-body h3 {
-  background: linear-gradient(90deg, #c7d2fe 0%, #eef2ff 100%);
-  border-color: #a5b4fc;
-  border-left-color: #4338ca;
-  color: #312e81;
-}
-.card.theme-sage .card-body h3 {
-  background: linear-gradient(90deg, #bbf7d0 0%, #f0fdf4 100%);
-  border-color: #86efac;
-  border-left-color: #15803d;
-  color: #14532d;
-}
-.card.theme-amber .card-body h3 {
-  background: linear-gradient(90deg, #fde68a 0%, #fffbeb 100%);
-  border-color: #fcd34d;
-  border-left-color: #b45309;
-  color: #78350f;
-}
 </style>
 </head>
 <body>
@@ -975,6 +960,10 @@ footer.app-footer {
 
         <button type="button" class="btn" id="btnLoginSubmit" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem" onclick="handleLoginWithCode()">
           🚀 Masuk ke Aplikasi Kepengawasan
+        </button>
+
+        <button type="button" class="btn btn-sec" style="width:100%;justify-content:center;margin-top:8px" onclick="openGuideModal()">
+          ❓ Panduan Cara Daftar &amp; Masuk
         </button>
 
         <div style="margin-top:12px;padding:9px 11px;background:#eef2f7;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;color:#475569;line-height:1.45">
@@ -1062,6 +1051,9 @@ footer.app-footer {
 
     <div class="nav-section-title">3. Pratinjau &amp; Unduh</div>
     <button class="nav-item" data-target="sec-preview">🖨️ Pratinjau, Cetak &amp; Unduh</button>
+
+    <div class="nav-section-title">4. Bantuan</div>
+    <button class="nav-item" data-target="sec-panduan">❓ Panduan Penggunaan</button>
   </nav>
   <div class="sidebar-footer">
     <strong>Program disusun oleh IFS</strong><br>
@@ -1446,6 +1438,38 @@ footer.app-footer {
 
       <div class="paper-sheet" id="paperOutput"></div>
     </section>
+
+    <!-- BAGIAN 6: PANDUAN PENGGUNAAN LENGKAP -->
+    <section id="sec-panduan" class="view-section">
+      <div class="card theme-blue">
+        <div class="card-header">
+          <h2>❓ Panduan Penggunaan Aplikasi Kepengawasan</h2>
+        </div>
+        <div class="card-body">
+          <h3>1. Panduan Awal: Daftar &amp; Masuk (Login)</h3>
+          <ul style="margin:6px 0 14px;padding-left:20px">
+            <li><strong>Pengguna Baru:</strong> Buka tab <strong>Daftar Kode Akses (No. HP)</strong>, isi Nomor HP, NIP, Nama, Jabatan Fungsional, Jenjang, dan Wilayah Kerja. Sistem akan mengacak <strong>4 karakter Kode Akses</strong> unik. Catat kode tersebut lalu klik <em>Daftarkan &amp; Masuk</em>.</li>
+            <li><strong>Pengguna Lama:</strong> Di tab <strong>Masuk</strong>, cukup ketik <strong>NIP</strong> Anda—jika sudah terdaftar di perangkat yang sama, Kode Akses 4 karakter akan terisi otomatis.</li>
+            <li><strong>Pindah Perangkat (HP ↔ Laptop):</strong> Data tersimpan pribadi di perangkat masing-masing (tanpa server pusat). Gunakan tombol <strong>Ekspor Backup (.json)</strong> di halaman Identitas, kirim file tersebut ke perangkat baru, lalu klik <strong>Impor Backup (.json)</strong>.</li>
+          </ul>
+
+          <h3>2. Alur Penyusunan Dokumen (Langkah 1 s.d. 5)</h3>
+          <ol style="margin:6px 0 14px;padding-left:20px">
+            <li><strong>Identitas Pengawas &amp; Jenjang:</strong> Lengkapi data diri, pilih <strong>Jabatan Fungsional</strong> (Ahli Muda / Madya / Utama) karena hasil <em>generate otomatis</em> akan menyesuaikan bobot peran jabatan Anda. Pilih <strong>Periode</strong> (Ganjil / Genap / Tahunan) dan ketik daftar sekolah binaan (maks. 20 sekolah, satu baris per sekolah).</li>
+            <li><strong>Analisis Rapor PBD (Excel):</strong> Unggah file unduhan Rapor Pendidikan / Rekomendasi PBD (<code>.xlsx</code>). Nama sekolah &amp; NPSN otomatis terbaca dan masuk ke daftar binaan. Klik <strong>Salin Hasil Analisis ke Profil Sekolah Terpilih</strong> untuk mengisi Lampiran A.</li>
+            <li><strong>Program Pendampingan:</strong> Klik tombol ungu <strong>✨ Susun Otomatis Program</strong> untuk mengisi latar belakang berbasis SPMP (SPMI + SPME) &amp; batas peran sesuai jabatan Anda. Sesuaikan Tujuan, Prioritas, Jadwal, Lampiran A (per sekolah), dan Lampiran B.</li>
+            <li><strong>Instrumen Monev &amp; Observasi:</strong> Pilih sekolah, tambahkan beberapa paket Monev bila perlu (tombol <strong>＋ Tambah Paket Monev</strong>), lalu klik <strong>✨ Isi Otomatis Semua Paket Monev</strong> untuk mengisi catatan verifikasi, wawancara, akar masalah, dan RTL.</li>
+            <li><strong>Pratinjau, Cetak &amp; Unduh:</strong> Pilih dokumen (<em>Program Pendampingan</em> atau <em>Instrumen Monev</em>), lalu unduh dalam format <strong>PDF (.pdf)</strong>, <strong>Word asli (.docx)</strong>, atau <strong>Excel (.xlsx)</strong>.</li>
+          </ol>
+
+          <h3>3. Tips Penting Agar Unduhan Lancar</h3>
+          <ul style="margin:6px 0 0;padding-left:20px">
+            <li>Untuk hasil unduhan <code>.docx</code> dan <code>.pdf</code> terbaik, buka tautan aplikasi menggunakan <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong> (hindari browser bawaan di dalam aplikasi WhatsApp).</li>
+            <li>Gunakan tombol <strong>💾 SIMPAN</strong> atau menu mengambang (<em>Navigasi Cepat</em>) secara berkala saat berpindah bagian.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -1470,6 +1494,22 @@ footer.app-footer {
 
 <!-- NOTIFIKASI TOAST -->
 <div class="toast" id="toastBox" role="status"></div>
+
+<!-- MODAL PANDUAN CEPAT LOGIN -->
+<div id="guideModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.58);z-index:2100;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;box-shadow:0 16px 40px rgba(0,0,0,0.28);border:1px solid #cbd5e1">
+    <h3 style="margin:0 0 10px;color:var(--navy);font-size:1.08rem">❓ Panduan Daftar &amp; Masuk</h3>
+    <ol style="margin:0 0 14px;padding-left:18px;font-size:0.88rem;line-height:1.55;color:#334155">
+      <li><strong>Belum pernah pakai?</strong> Pilih tab <strong>Daftar Kode Akses (No. HP)</strong>, isi data diri Anda, lalu sistem akan membuatkan <strong>4 karakter Kode Akses</strong>. Simpan/catat kode tersebut.</li>
+      <li><strong>Sudah terdaftar?</strong> Di tab <strong>Masuk</strong>, ketik <strong>NIP</strong> Anda agar Kode Akses muncul otomatis (pada perangkat yang sama), lalu klik <strong>Masuk ke Aplikasi</strong>.</li>
+      <li><strong>Buka di perangkat lain?</strong> Data tersimpan pribadi di perangkat Anda (tanpa server pusat). Gunakan fitur <strong>Ekspor/Impor Backup (.json)</strong> di dalam dashboard untuk memindahkan data.</li>
+      <li><strong>Saran browser:</strong> Gunakan <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong> agar unduhan Word (<code>.docx</code>) dan PDF berjalan lancar.</li>
+    </ol>
+    <div style="display:flex;justify-content:flex-end">
+      <button type="button" class="btn" onclick="closeGuideModal()">Mengerti, Tutup</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL KONFIRMASI RESET AMAN -->
 <div id="resetModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
@@ -1698,7 +1738,8 @@ const sectionTitles = {
   "sec-pbd": "Analisis Rapor Pendidikan / Rekomendasi PBD (.xlsx)",
   "sec-program": "Program Pendampingan & Pengawasan",
   "sec-instrumen": "Instrumen Pendampingan, Monev Tematik & Observasi",
-  "sec-preview": "Pratinjau Dokumen Presisi & Pusat Unduhan"
+  "sec-preview": "Pratinjau Dokumen Presisi & Pusat Unduhan",
+  "sec-panduan": "Panduan Penggunaan Aplikasi Kepengawasan"
 };
 
 const KOMPETENSI_BY_JABATAN = {
@@ -3261,6 +3302,8 @@ function updateTopBadges() {
 
 function openResetModal() { const m = $("resetModalOverlay"); if (m) m.style.display = "flex"; }
 function closeResetModal() { const m = $("resetModalOverlay"); if (m) m.style.display = "none"; }
+function openGuideModal() { const m = $("guideModalOverlay"); if (m) m.style.display = "flex"; }
+function closeGuideModal() { const m = $("guideModalOverlay"); if (m) m.style.display = "none"; }
 function confirmResetAll() {
   localStorage.removeItem(getDataStorageKey());
   closeResetModal();
