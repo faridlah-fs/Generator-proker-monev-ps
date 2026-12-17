@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Generator Program & Instrumen Pendampingan Kepengawasan</title>
+<!-- Library Ekspor XLSX (SheetJS) & PDF Langsung (html2pdf) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --navy: #143258;
+  --navy-dark: #0d223d;
+  --blue: #1f5c99;
+  --teal: #0f766e;
+  --pale: #f0f5fa;
+  --bg: #f4f7fb;
+  --line: #d5e0ec;
+  --ink: #1e293b;
+  --muted: #5a6b7c;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #b91c1c;
+  --purple: #6d28d9;
+  --sidebar-w: 275px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 14.5px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR KIRI RESPONSIF */
+.sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  z-index: 900;
+  transition: transform 0.28s ease;
+  box-shadow: 4px 0 18px rgba(13, 34, 61, 0.16);
+}
+.sidebar-header {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.sidebar-header .tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  color: #e0f2fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-bottom: 6px;
+  letter-spacing: 0.4px;
+}
+.sidebar-header h1 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.sidebar-header p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-section-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  padding: 10px 10px 4px;
+  font-weight: 700;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #e2e8f0;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-item.active {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+}
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  background: rgba(0,0,0,0.18);
+}
+
+/* OVERLAY MOBILE SIDEBAR */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 890;
+}
+.sidebar-overlay.show { display: block; }
+
+/* MAIN CONTENT AREA */
+.app-wrapper {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.main-hero-header {
+  background: linear-gradient(125deg, #143258 0%, #1f5c99 65%, #0f766e 100%);
+  color: #fff;
+  padding: 22px 24px;
+  border-bottom: 3px solid #0d223d;
+  box-shadow: 0 4px 14px rgba(20, 50, 88, 0.14);
+}
+.main-hero-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+.main-hero-header p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #e0f2fe;
+}
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 800;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.menu-toggle {
+  display: none;
+  background: var(--navy);
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 11px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.topbar-title {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 1rem;
+}
+.topbar-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.pill {
+  background: var(--pale);
+  color: var(--navy);
+  border: 1px solid #c6d7eb;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.pill.sync-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+main {
+  padding: 20px 22px 44px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+
+.view-section { display: none; }
+.view-section.active { display: block; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 10px rgba(20, 50, 88, 0.04);
+}
+.card h2 {
+  margin: 0 0 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.08rem;
+  color: var(--navy);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.card h3 {
+  margin: 16px 0 8px;
+  font-size: 0.96rem;
+  color: var(--blue);
+}
+
+.reg-banner {
+  background: linear-gradient(90deg, #eff6ff, #f0fdfa);
+  border-left: 4px solid var(--blue);
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 0.86rem;
+}
+.reg-banner strong { color: var(--navy); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+label { font-weight: 600; font-size: 0.86rem; color: #334155; }
+input, select, textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 3px solid rgba(31, 92, 153, 0.16);
+  border-color: var(--blue);
+}
+textarea { min-height: 70px; resize: vertical; }
+.hint { font-size: 0.78rem; color: var(--muted); }
+
+/* CHECKBOX LIST */
+.check-box-list {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 6px;
+  background: #fafcff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+.check-row:hover { background: #edf4fc; }
+.check-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--blue); flex-shrink: 0; }
+.check-row.checked { background: #e6f0fb; font-weight: 600; color: var(--navy); }
+
+/* SCHOOL SELECTOR BAR (1 - 20 SEKOLAH) */
+.school-switcher-box {
+  background: #f0f6fc;
+  border: 1px solid #bfd7ef;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.school-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.school-pill-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.school-pill-btn:hover { background: #e2eefb; }
+.school-pill-btn.has-data { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+.school-pill-btn.active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+  box-shadow: 0 2px 6px rgba(20,50,88,0.22);
+}
+
+/* UPLOAD DROPZONE PBD */
+.upload-box {
+  border: 2px dashed #60a5fa;
+  background: #f8fbff;
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* KARTU MULTI-PAKET MONEV */
+.monev-pkg-card {
+  border: 1.5px solid #bfd7ef;
+  background: #fbfdff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 6px rgba(20, 50, 88, 0.04);
+}
+.monev-pkg-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #cbd5e1;
+}
+.evidence-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: #f0f7ff;
+  border: 1px solid #cfe0f5;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+
+/* BUTTONS */
+.btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button.btn, label.btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 14px;
+  font: 600 0.85rem inherit;
+  cursor: pointer;
+  background: var(--blue);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: filter 0.15s, transform 0.1s;
+}
+button.btn:hover, label.btn:hover { filter: brightness(1.08); }
+button.btn:active { transform: translateY(1px); }
+button.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn-ai { background: var(--purple) !important; }
+.btn-green { background: var(--green) !important; }
+.btn-teal { background: var(--teal) !important; }
+.btn-amber { background: var(--amber) !important; }
+.btn-red { background: var(--red) !important; }
+.btn-sec { background: #e2e8f0 !important; color: #1e293b !important; }
+.btn-sm { padding: 5px 9px !important; font-size: 0.78rem !important; }
+
+/* TABLES */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table.data-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+table.data-table th, table.data-table td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 7px 8px;
+  vertical-align: top;
+  text-align: left;
+  font-size: 0.84rem;
+}
+table.data-table th { background: #eaf1f8; color: var(--navy); font-weight: 700; }
+table.data-table td input, table.data-table td select, table.data-table td textarea {
+  padding: 6px 7px;
+  font-size: 0.82rem;
+}
+
+/* FLOATING DRAGGABLE MENU */
+.floating-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 950;
+  background: rgba(20, 50, 88, 0.95);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 28px rgba(13, 34, 61, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: none;
+  touch-action: none;
+}
+.floating-handle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #bae6fd;
+  cursor: move;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+.floating-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.floating-actions button {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255,255,255,0.14);
+}
+.floating-actions button:hover { background: rgba(255,255,255,0.28); }
+.floating-actions button.f-ai { background: #7c3aed; }
+.floating-actions button.f-gs { background: #0d9488; }
+.floating-actions button.f-prev { background: #2563eb; }
+
+/* STATUS TOAST */
+.toast {
+  position: fixed;
+  top: 72px;
+  right: 22px;
+  z-index: 990;
+  max-width: 420px;
+  padding: 11px 15px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+  display: none;
+}
+.toast.show { display: block; }
+.toast.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.toast.err { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+.toast.info { background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
+
+/* DOCUMENT PREVIEW PAPER */
+.paper-sheet {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  padding: 24px 28px;
+  border-radius: 8px;
+  color: #111;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+.paper-header {
+  text-align: center;
+  border-bottom: 2.5px solid #143258;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.paper-header h2 {
+  margin: 0;
+  font-size: 13pt;
+  color: #143258;
+  text-transform: uppercase;
+  border: 0;
+  display: block;
+  padding: 0;
+}
+.paper-header p { margin: 2px 0; font-size: 10.5pt; font-weight: bold; }
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+  font-size: 10pt;
+}
+.paper-table th, .paper-table td {
+  border: 1px solid #333;
+  padding: 5px 7px;
+  vertical-align: top;
+  text-align: left;
+}
+.paper-table th { background: #e8eef5; font-weight: bold; color: #143258; }
+.paper-section-title {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #143258;
+  margin: 14px 0 6px;
+  text-transform: uppercase;
+}
+.sign-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 24px;
+  font-size: 10.5pt;
+  page-break-inside: avoid;
+}
+.paper-doc-footer {
+  margin-top: 20px;
+  padding-top: 6px;
+  border-top: 1px solid #94a3b8;
+  font-size: 8.5pt;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
+}
+
+footer.app-footer {
+  background: #e2e8f0;
+  color: #334155;
+  text-align: center;
+  padding: 12px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-top: 1px solid #cbd5e1;
+}
+
+/* PORTAL LOGIN & REGISTRASI */
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: linear-gradient(135deg, #0d223d 0%, #143258 45%, #1f5c99 80%, #0f766e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+.auth-screen.hidden { display: none !important; }
+.auth-container {
+  width: 100%;
+  max-width: 980px;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  box-shadow: 0 24px 60px rgba(7, 19, 36, 0.45);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.auth-brand-panel {
+  background: linear-gradient(165deg, #143258 0%, #0d223d 65%, #0f766e 100%);
+  color: #fff;
+  padding: 34px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.auth-brand-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.24);
+  color: #bae6fd;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 99px;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+.auth-brand-panel h1 {
+  margin: 0 0 10px;
+  font-size: 1.48rem;
+  line-height: 1.28;
+  font-weight: 800;
+}
+.auth-brand-panel p.lead {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  color: #dbeafe;
+  line-height: 1.55;
+}
+.auth-feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.83rem;
+  color: #e2e8f0;
+}
+.auth-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: rgba(255,255,255,0.07);
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.auth-brand-foot {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  font-size: 0.78rem;
+  color: #93c5fd;
+}
+.auth-form-panel {
+  padding: 30px 30px 26px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+.auth-tab-btn {
+  border: 0;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.auth-tab-btn.active {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(20, 50, 88, 0.22);
+}
+.auth-pane { display: none; }
+.auth-pane.active { display: block; }
+.code-display-box {
+  background: linear-gradient(135deg, #eff6ff, #f0fdfa);
+  border: 1.5px dashed var(--blue);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  text-align: center;
+}
+.code-chars {
+  font-family: "Courier New", monospace;
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--navy);
+  margin: 4px 0;
+}
+.auth-code-input {
+  text-align: center;
+  font-family: "Courier New", monospace;
+  font-size: 1.5rem !important;
+  font-weight: 800;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  padding: 11px !important;
+  border: 2px solid #93c5fd !important;
+}
+
+@media (max-width: 960px) {
+  .auth-container { grid-template-columns: 1fr; }
+  .auth-brand-panel { padding: 22px 20px; }
+  .auth-form-panel { padding: 22px 20px; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .app-wrapper { margin-left: 0; }
+  .menu-toggle { display: inline-flex; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+  .floating-dock { right: 12px; bottom: 14px; max-width: calc(100vw - 24px); }
+}
+
+@page { size: A4 portrait; margin: 14mm 14mm 14mm 14mm; }
+@media print {
+  body { background: #fff !important; display: block !important; }
+  .auth-screen, .sidebar, .sidebar-overlay, .main-hero-header, .topbar, .floating-dock, .toast, .no-print, footer.app-footer { display: none !important; }
+  .app-wrapper { margin-left: 0 !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .view-section { display: none !important; }
+  #sec-preview { display: block !important; }
+  .card { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  .paper-sheet { border: 0 !important; padding: 0 !important; font-size: 10.5pt !important; }
+  .paper-table { font-size: 9.5pt !important; page-break-inside: auto; }
+  .paper-table tr { page-break-inside: avoid; break-inside: avoid; }
+  .paper-table th { background: #e8eef5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<!-- PORTAL LOGIN & REGISTRASI KODE AKSES PENGAWAS SEKOLAH -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-container">
+    <div class="auth-brand-panel">
+      <div>
+        <span class="auth-brand-badge">PORTAL KEPENGAWASAN TERPADU 2025/2026</span>
+        <h1>Sistem Generator Program &amp; Instrumen Pendampingan Kepengawasan</h1>
+        <p class="lead">Platform digital penyusunan Program Kerja Pengawas Sekolah, Analisis Rapor PBD, dan Instrumen Monev berbasis SPMP, SPMI &amp; Pembelajaran Mendalam.</p>
+        <ul class="auth-feature-list">
+          <li><span>📘</span><div><strong>Program Pendampingan Asimetris:</strong> Terintegrasi hingga 20 sekolah binaan dengan profil mutu &amp; komitmen perubahan terpisah.</div></li>
+          <li><span>📊</span><div><strong>Analisis Rapor Pendidikan (.xlsx):</strong> Pencermatan otomatis indikator prioritas, akar masalah, dan rekomendasi PBD.</div></li>
+          <li><span>💾</span><div><strong>Cepat &amp; Anti-Error (Mode Lokal + Backup):</strong> Tersimpan otomatis di perangkat dan mudah dipindahkan antar-perangkat lewat file backup JSON.</div></li>
+        </ul>
+      </div>
+      <div class="auth-brand-foot">
+        <strong>Program disusun oleh IFS</strong> &bull; Mendukung Pengawas Sekolah Ahli Muda, Madya &amp; Utama
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthTab('login')">🔐 Masuk</button>
+        <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">📝 Daftar Kode Akses (NIK)</button>
+      </div>
+
+      <!-- TAB 1: LOGIN DENGAN NIP (AUTO-FILL KODE AKSES) -->
+      <div class="auth-pane active" id="authPaneLogin">
+        <h2 style="margin:0 0 6px;color:var(--navy);font-size:1.15rem">Selamat Datang, Pengawas Sekolah</h2>
+        <p class="hint" style="margin:0 0 14px">Ketik <strong>NIP</strong> Anda — <strong>Kode Akses</strong> akan muncul otomatis jika sudah terdaftar di perangkat ini.</p>
+
+        <div class="field" style="margin-bottom:10px">
+          <label for="loginNipInput">NIP Pengawas</label>
+          <input id="loginNipInput" inputmode="numeric" placeholder="Ketik NIP Anda untuk mengisi kode otomatis..." autocomplete="off" oninput="autoFillCodeByNip(this.value)">
+        </div>
+
+        <div class="field" style="margin-bottom:12px">
+          <label for="loginKodeInput">Kode Akses Pengawas (4 Karakter) *</label>
+          <input id="loginKodeInput" class="auth-code-input" maxlength="4" placeholder="••••" autocomplete="off">
+        </div>
+
+        <div id="loginErrorMsg" class="hint" style="color:var(--red);font-weight:600;margin-bottom:10px;min-height:18px"></div>
+
+        <button type="button" class="btn" id="btnLoginSubmit" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem" onclick="handleLoginWithCode()">
+          🚀 Masuk ke Aplikasi Kepengawasan
+        </button>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:0.82rem;color:var(--muted);text-align:center">
+          Belum memiliki Kode Akses? <a href="javascript:void(0)" style="color:var(--blue);font-weight:700" onclick="switchAuthTab('register')">Daftarkan NIK Anda di sini (4 Karakter Acak)</a>
+        </div>
+      </div>
+
+      <!-- TAB 2: PENDAFTARAN IDENTITAS & GENERATE 4 KARAKTER ACAK DARI NIK -->
+      <div class="auth-pane" id="authPaneRegister">
+        <h2 style="margin:0 0 4px;color:var(--navy);font-size:1.1rem">Registrasi Identitas &amp; Kode Akses</h2>
+        <p class="hint" style="margin:0 0 10px">Masukkan NIK (16 digit) dan identitas Anda. Sistem akan mengacak <strong>4 karakter Kode Akses</strong> unik dari NIK Anda.</p>
+
+        <div class="grid-2" style="gap:9px">
+          <div class="field">
+            <label for="regNik">NIK Pengawas (16 Digit) *</label>
+            <input id="regNik" maxlength="16" inputmode="numeric" placeholder="Contoh: 3205015708750002" oninput="previewGeneratedCodeFromNik()">
+          </div>
+          <div class="field">
+            <label for="regNip">NIP Pengawas *</label>
+            <input id="regNip" inputmode="numeric" placeholder="Contoh: 197508172005012004">
+          </div>
+          <div class="field full">
+            <label for="regNama">Nama Lengkap &amp; Gelar Pengawas *</label>
+            <input id="regNama" placeholder="Contoh: Ida Faridlah Sulaeman, M.Ag.">
+          </div>
+          <div class="field">
+            <label for="regJabatan">Jabatan Fungsional *</label>
+            <select id="regJabatan">
+              <option value="Pengawas Sekolah Ahli Muda">Pengawas Sekolah Ahli Muda</option>
+              <option value="Pengawas Sekolah Ahli Madya" selected>Pengawas Sekolah Ahli Madya</option>
+              <option value="Pengawas Sekolah Ahli Utama">Pengawas Sekolah Ahli Utama</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regJenjang">Jenjang Satuan Binaan *</label>
+            <select id="regJenjang">
+              <option value="PAUD">PAUD (TK / KB / TPA / SPS)</option>
+              <option value="SD">Sekolah Dasar (SD)</option>
+              <option value="SMP" selected>Sekolah Menengah Pertama (SMP)</option>
+              <option value="SMA">Sekolah Menengah Atas (SMA)</option>
+              <option value="SMK">Sekolah Menengah Kejuruan (SMK)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="regWilayah">Wilayah Kerja (Kabupaten/Kota/Cabdis) *</label>
+            <input id="regWilayah" value="Kabupaten Garut">
+          </div>
+        </div>
+
+        <div class="code-display-box">
+          <div style="font-size:0.76rem;font-weight:700;color:var(--blue)">KODE AKSES 4 KARAKTER ACAK DARI NIK ANDA:</div>
+          <div class="code-chars" id="regGeneratedCodeDisplay">----</div>
+          <button type="button" class="btn btn-sec btn-sm" onclick="regenerateCodeFromNik()">🎲 Acak Ulang 4 Karakter dari NIK</button>
+        </div>
+
+        <button type="button" class="btn btn-green" id="btnRegisterSubmit" style="width:100%;justify-content:center;padding:10px;font-size:0.92rem" onclick="handleRegisterAndEnter()">
+          ✔ Daftarkan Kode Akses &amp; Masuk ke Aplikasi
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- SIDEBAR NAVIGASI KIRI -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="tag">EDISI REGULASI 2025/2026</span>
+    <h1>Pendampingan &amp; Monev Kepengawasan</h1>
+    <p>SPMP, SPMI &amp; Pembelajaran Mendalam (PAUD • SD • SMP • SMA • SMK)</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">1. Pengaturan &amp; Identitas</div>
+    <button class="nav-item active" data-target="sec-identitas">👤 Identitas Pengawas &amp; Jenjang</button>
+
+    <div class="nav-section-title">2. Dokumen &amp; Analisis Mutu</div>
+    <button class="nav-item" data-target="sec-pbd">📊 Analisis Rapor PBD (Excel)</button>
+    <button class="nav-item" data-target="sec-program">📘 Program Pendampingan</button>
+    <button class="nav-item" data-target="sec-instrumen">📋 Instrumen Monev &amp; Observasi</button>
+
+    <div class="nav-section-title">3. Pratinjau &amp; Unduh</div>
+    <button class="nav-item" data-target="sec-preview">🖨️ Pratinjau, Cetak &amp; Unduh</button>
+  </nav>
+  <div class="sidebar-footer">
+    <strong>Program disusun oleh IFS</strong><br>
+    Mendukung Ahli Muda, Madya &amp; Utama<br>
+    <button type="button" class="btn btn-red btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="logoutSession()">🔒 Keluar / Ganti Akun</button>
+  </div>
+</aside>
+
+<!-- AREA UTAMA -->
+<div class="app-wrapper">
+  <div class="main-hero-header no-print">
+    <h1>SISTEM GENERATOR PROGRAM &amp; INSTRUMEN PENDAMPINGAN KEPENGAWASAN</h1>
+    <p>Platform Digital Pendampingan Satuan Pendidikan Berbasis SPMP, SPMI &amp; Pembelajaran Mendalam (PAUD • SD • SMP • SMA • SMK)</p>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">☰ Menu</button>
+      <div class="topbar-title" id="topbarTitle">Identitas Pengawas &amp; Jenjang Satuan Pendidikan</div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill" id="badgeKodeAkses" title="Kode Akses Aktif">Akses: ----</span>
+      <span class="pill" id="badgeJenjang">Jenjang: SMP</span>
+      <span class="pill" id="badgeJabatan">Ahli Madya</span>
+      <span class="pill sync-ok" id="badgeStorageStatus">Simpan Otomatis: Aktif</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="reg-banner no-print">
+      <strong>Landasan Regulasi Mutakhir:</strong> Permendikdasmen No. 21 Tahun 2026 (SPMP &amp; 6 Siklus SPMI), Permendikdasmen No. 26 Tahun 2025 (Standar Pengelolaan), Permendikdasmen No. 1 Tahun 2026 (Standar Proses), Permendikdasmen No. 13 Tahun 2025 (Pembelajaran Mendalam &amp; 8 Dimensi Profil Lulusan), Perdirjen GTK No. 4831/2023 (Peran Pengawas Pendamping), serta Kepmendikdasmen No. 271/O/2025.
+    </div>
+
+    <!-- BAGIAN 1: IDENTITAS PENGAWAS -->
+    <section id="sec-identitas" class="view-section active">
+      <div class="card">
+        <h2>
+          <span>1. Identitas Pengawas Sekolah &amp; Wilayah Binaan</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sec btn-sm" onclick="exportBackupJSON()">📤 Ekspor Backup (.json)</button>
+            <label class="btn btn-sec btn-sm" style="margin:0;cursor:pointer">
+              📥 Impor Backup (.json)
+              <input type="file" accept=".json" style="display:none" onchange="importBackupJSON(this)">
+            </label>
+          </div>
+        </h2>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="namaPengawas">Nama Lengkap &amp; Gelar Pengawas *</label>
+            <input id="namaPengawas" placeholder="Contoh: Ida Faridlah Sulaeman, M.Ag.">
+            <span class="hint">Digunakan otomatis untuk penamaan file unduhan.</span>
+          </div>
+          <div class="field">
+            <label for="nipPengawas">NIP Pengawas</label>
+            <input id="nipPengawas" placeholder="Contoh: 197508172005012004">
+          </div>
+          <div class="field">
+            <label for="jabatanPengawas">Jenjang Jabatan Fungsional Pengawas *</label>
+            <select id="jabatanPengawas">
+              <option value="Pengawas Sekolah Ahli Muda">Pengawas Sekolah Ahli Muda</option>
+              <option value="Pengawas Sekolah Ahli Madya" selected>Pengawas Sekolah Ahli Madya</option>
+              <option value="Pengawas Sekolah Ahli Utama">Pengawas Sekolah Ahli Utama</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jenjangPendidikan">Jenjang Satuan Pendidikan Binaan *</label>
+            <select id="jenjangPendidikan">
+              <option value="PAUD">PAUD (TK / KB / TPA / SPS)</option>
+              <option value="SD">Sekolah Dasar (SD)</option>
+              <option value="SMP" selected>Sekolah Menengah Pertama (SMP)</option>
+              <option value="SMA">Sekolah Menengah Atas (SMA)</option>
+              <option value="SMK">Sekolah Menengah Kejuruan (SMK)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="wilayahKerja">Wilayah Kerja (Kabupaten/Kota/Cabdis) *</label>
+            <input id="wilayahKerja" value="Kabupaten Garut">
+          </div>
+          <div class="field">
+            <label for="tahunPelajaran">Tahun Pelajaran *</label>
+            <input id="tahunPelajaran" value="2026/2027">
+          </div>
+          <div class="field">
+            <label for="periode">Periode Pendampingan *</label>
+            <input id="periode" value="Semester Genap (Januari s.d. Juni 2027)">
+          </div>
+          <div class="field">
+            <label for="tanggalDokumen">Tempat &amp; Tanggal Pengesahan</label>
+            <input id="tanggalDokumen" placeholder="Contoh: Garut, 15 Januari 2027">
+          </div>
+          <div class="field full">
+            <label for="sekolahBinaan">Daftar Satuan Pendidikan Binaan (Maksimal 20 Sekolah) * <span class="hint">(Satu sekolah per baris — otomatis mengisi pilihan pada Analisis PBD, Program Pendampingan &amp; Instrumen Monev, serta terisi otomatis saat mengunggah file Rapor PBD Excel)</span></label>
+            <textarea id="sekolahBinaan" rows="5" placeholder="SMP Negeri 1 Tarogong Kidul (20209123)&#10;SMP Negeri 2 Garut&#10;SMP Swasta ..."></textarea>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-ai" onclick="navigateTo('sec-pbd')">Lanjut ke Analisis Rapor PBD ➔</button>
+          <button type="button" class="btn btn-green" onclick="navigateTo('sec-program')">Lanjut ke Program Pendampingan ➔</button>
+          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+          <button type="button" class="btn btn-red" onclick="openResetModal()">🔄 Reset / Sesi Baru</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 2: UNGGAH & ANALISIS RAPOR PBD (.XLSX) -->
+    <section id="sec-pbd" class="view-section">
+      <div class="card">
+        <h2>
+          <span>2. Unggah &amp; Analisis Rapor Pendidikan / Rekomendasi PBD (.xlsx)</span>
+          <button type="button" class="btn btn-ai btn-sm" id="btnAiPbd" onclick="analyzePbdData()">✨ Analisis Ulang Otomatis</button>
+        </h2>
+        <div class="upload-box">
+          <p style="margin:0 0 8px;font-weight:700;color:var(--navy)">Unggah File Unduhan Rapor Pendidikan / Lembar Rekomendasi PBD (.xlsx / .xls)</p>
+          <p class="hint" style="margin:0 0 12px">Sistem otomatis membaca Nama Sekolah &amp; NPSN dari file Excel, memasukkannya ke Daftar Sekolah Binaan pada Identitas, dan merumuskan analisis indikator serta rekomendasi pendampingan.</p>
+          <input type="file" id="pbdExcelFile" accept=".xlsx,.xls" style="max-width:440px;margin:0 auto;display:block">
+          <div id="pbdFileStatus" class="hint" style="margin-top:8px;font-weight:600;color:var(--blue)">Belum ada file Rapor PBD yang diunggah.</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="pbdTargetSchoolSelect">Pilih Daftar Sekolah Binaan (1–20)</label>
+            <select id="pbdTargetSchoolSelect" onchange="onSelectPbdTargetSchool(Number(this.value))"></select>
+          </div>
+          <div class="field">
+            <label for="pbdSchoolName">Nama Satuan Pendidikan</label>
+            <input id="pbdSchoolName" placeholder="Otomatis terisi dari Identitas / Excel" oninput="onEditPbdIdentityFields()">
+          </div>
+          <div class="field">
+            <label for="pbdSchoolNpsn">NPSN Satuan Pendidikan</label>
+            <input id="pbdSchoolNpsn" placeholder="8 digit NPSN (Otomatis dari Excel)" oninput="onEditPbdIdentityFields()">
+          </div>
+          <div class="field full">
+            <label for="pbdRingkasan">Hasil Pencermatan: Ringkasan Indikator Prioritas Rapor Pendidikan</label>
+            <textarea id="pbdRingkasan" rows="3" placeholder="Ringkasan capaian Literasi, Numerasi, Karakter, Kualitas Pembelajaran, Iklim Keamanan & Kebinekaan akan muncul otomatis di sini..."></textarea>
+          </div>
+          <div class="field">
+            <label for="pbdAkarMasalah">Hasil Pencermatan: Akar Masalah Teridentifikasi</label>
+            <textarea id="pbdAkarMasalah" rows="3" placeholder="Analisis akar masalah berdasarkan indikator level 2 Rapor Pendidikan..."></textarea>
+          </div>
+          <div class="field">
+            <label for="pbdRekomendasi">Hasil Pencermatan: Rekomendasi Strategi Pendampingan</label>
+            <textarea id="pbdRekomendasi" rows="3" placeholder="Strategi pendampingan asimetris yang direkomendasikan untuk pengawas..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-green" onclick="applyPbdToSchoolProfile()">📥 Salin Hasil Analisis ke Profil Sekolah Terpilih (Lampiran A)</button>
+          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 3: PROGRAM PENDAMPINGAN & PENGAWASAN -->
+    <section id="sec-program" class="view-section">
+      <div class="card">
+        <h2>
+          <span>3. Program Pendampingan &amp; Pengawasan</span>
+          <button type="button" class="btn btn-ai btn-sm" id="btnAiProgram" onclick="generateProgramAuto()">✨ Susun Otomatis Program</button>
+        </h2>
+
+        <div class="field">
+          <label for="progLatar">I. Latar Belakang &amp; Peran Pendampingan Profesional</label>
+          <textarea id="progLatar" rows="4"></textarea>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px">
+          <div class="field">
+            <label>II. Tujuan Pendampingan (Pilih Sesuai Kebutuhan)</label>
+            <div class="check-box-list" id="progTujuanList"></div>
+          </div>
+          <div class="field">
+            <label>III. Program Prioritas Pendampingan (8 Fokus Utama)</label>
+            <div class="check-box-list" id="progPrioritasList"></div>
+          </div>
+        </div>
+
+        <h3>IV. Matriks Jadwal Pendampingan Semester (6 Bulan)</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:13%">Bulan</th>
+                <th style="width:32%">Fokus Kegiatan Pendampingan</th>
+                <th style="width:25%">Metode Pendampingan</th>
+                <th style="width:30%">Keluaran Minimum / Bukti</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyJadwal"></tbody>
+          </table>
+        </div>
+
+        <h3>V. Lampiran A: Profil Mutu &amp; Komitmen Perubahan Per Sekolah Binaan (1–20 Sekolah)</h3>
+        <div class="school-switcher-box">
+          <div class="grid-2" style="align-items:end">
+            <div class="field">
+              <label for="activeSchoolSelector">Pilih Slot Sekolah Binaan yang Dikerjakan <span class="pill" id="lblActiveSchoolBadge">Sekolah ke-1</span></label>
+              <select id="activeSchoolSelector" onchange="switchActiveSchoolProfile(Number(this.value))"></select>
+            </div>
+            <div class="field">
+              <span class="hint">Klik nomor sekolah di bawah untuk berpindah antar-sekolah binaan. Data tersimpan terpisah per sekolah dan tercetak berurutan ke bawah.</span>
+            </div>
+          </div>
+          <div class="school-pills" id="schoolPillsContainer"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="lampASekolah">Nama Sekolah &amp; NPSN</label>
+            <input id="lampASekolah" placeholder="Contoh: SMPN 1 Tarogong Kidul (20209123)" oninput="saveCurrentSchoolProfileField()">
+          </div>
+          <div class="field">
+            <label for="lampAPrioritas">Prioritas Mutu yang Dipilih</label>
+            <input id="lampAPrioritas" placeholder="Contoh: Penguatan Numerasi &amp; Pembelajaran Mendalam" oninput="saveCurrentSchoolProfileField()">
+          </div>
+          <div class="field">
+            <label for="lampABaseline">Sumber Data &amp; Baseline Rapor Pendidikan</label>
+            <textarea id="lampABaseline" rows="3" placeholder="Tuliskan capaian awal Rapor Pendidikan / data internal..." oninput="saveCurrentSchoolProfileField()"></textarea>
+          </div>
+          <div class="field">
+            <label for="lampAAkar">Akar Masalah yang Telah Divalidasi</label>
+            <textarea id="lampAAkar" rows="3" placeholder="Tuliskan akar masalah hasil validasi bersama kepala sekolah..." oninput="saveCurrentSchoolProfileField()"></textarea>
+          </div>
+          <div class="field">
+            <label for="lampAKomitmen">Komitmen Perubahan Kepala Sekolah</label>
+            <textarea id="lampAKomitmen" rows="3" placeholder="Komitmen kepemimpinan pembelajaran dan dukungan sumber daya..." oninput="saveCurrentSchoolProfileField()"></textarea>
+          </div>
+          <div class="field">
+            <label for="lampATarget">Target Semester, Indikator &amp; Bukti</label>
+            <textarea id="lampATarget" rows="3" placeholder="Target perubahan terukur hingga akhir semester..." oninput="saveCurrentSchoolProfileField()"></textarea>
+          </div>
+        </div>
+
+        <h3>VI. Lampiran B: Log Catatan Pendampingan &amp; Bukti Fisik</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:15%">Tanggal &amp; Fokus</th>
+                <th style="width:22%">Bukti / Temuan Faktual</th>
+                <th style="width:20%">Refleksi / Analisis</th>
+                <th style="width:19%">Kesepakatan, PIC &amp; Tenggat</th>
+                <th style="width:17%">Link / Nama Bukti</th>
+                <th style="width:7%">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCatatan"></tbody>
+          </table>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sec btn-sm" onclick="addCatatanRow()">＋ Tambah Baris Catatan</button>
+          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+          <button type="button" class="btn btn-green" onclick="openPreview('PROGRAM')">🖨️ Pratinjau &amp; Unduh Program</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 4: INSTRUMEN PENDAMPINGAN, MONEV & OBSERVASI KELAS -->
+    <section id="sec-instrumen" class="view-section">
+      <div class="card">
+        <h2>
+          <span>4. Instrumen Pendampingan, Monev Tematik &amp; Observasi</span>
+          <button type="button" class="btn btn-ai btn-sm" id="btnAiInstrumen" onclick="generateInstrumenAuto()">✨ Isi Otomatis Semua Paket Monev</button>
+        </h2>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="instSchoolSelector">Pilih Cepat dari Sekolah Binaan (1–20)</label>
+            <select id="instSchoolSelector" onchange="onSelectInstrumenSchool(Number(this.value))"></select>
+          </div>
+          <div class="field">
+            <label for="instSekolah">Nama Satuan Pendidikan *</label>
+            <input id="instSekolah" placeholder="Nama Sekolah yang Didampingi">
+          </div>
+          <div class="field">
+            <label for="instNpsn">NPSN</label>
+            <input id="instNpsn" placeholder="8 digit NPSN">
+          </div>
+          <div class="field">
+            <label for="instKepsek">Nama Kepala Sekolah</label>
+            <input id="instKepsek" placeholder="Nama Kepala Sekolah &amp; Gelar">
+          </div>
+          <div class="field">
+            <label for="instTanggal">Tanggal / Waktu Pendampingan</label>
+            <input id="instTanggal" placeholder="Contoh: 18 Februari 2027">
+          </div>
+          <div class="field">
+            <label for="instTahap">Tahap Pendampingan Siklus SPMI</label>
+            <select id="instTahap">
+              <option value="Pemetaan Awal">Pemetaan Awal</option>
+              <option value="Perencanaan">Perencanaan</option>
+              <option value="Pelaksanaan" selected>Pelaksanaan</option>
+              <option value="Evaluasi">Evaluasi</option>
+              <option value="Pengendalian">Pengendalian</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="instFokus">Fokus Prioritas Mutu Sekolah</label>
+            <input id="instFokus" placeholder="Contoh: Praktik Pembelajaran Mendalam, Penilaian Sumatif &amp; SPMB">
+          </div>
+        </div>
+
+        <h3>A. Rubrik Skala Penilaian (1–4 &amp; BT)</h3>
+        <p class="hint" style="margin-top:0">
+          <b>1:</b> Belum tampak | <b>2:</b> Mulai berkembang | <b>3:</b> Berkembang sesuai harapan | <b>4:</b> Menguat / berkelanjutan | <b>BT:</b> Belum Teramati (bukan skor nol).
+        </p>
+
+        <h3>B. Rangkaian Paket Monitoring &amp; Evaluasi (Monev ke-1, ke-2, ke-3, dst.)</h3>
+        <p class="hint" style="margin-top:0">
+          Tambahkan beberapa paket Monev sesuai agenda semester/tahun berjalan. Seluruh paket Monev yang ditambahkan <b>otomatis tersinkron ke Dokumen Program Pendampingan</b> dan dapat dilampiri tautan atau catatan bukti fisik.
+        </p>
+        <div id="monevPackagesContainer"></div>
+        <div class="btn-group" style="margin-bottom:14px">
+          <button type="button" class="btn" onclick="addMonevPackage()">＋ Tambah Paket Monev (Monev ke-2, 3, dst.)</button>
+        </div>
+
+        <h3>C. Pengembangan Dimensi Profil Lulusan (8 Dimensi — Pilih yang Relevan)</h3>
+        <div class="check-box-list" id="dimensiProfilList" style="max-height:160px"></div>
+
+        <h3>D. Analisis Temuan, Akar Masalah &amp; Rencana Tindak Lanjut (RTL)</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="instWawancara">Catatan Wawancara Reflektif (Kepsek, Guru, Murid)</label>
+            <textarea id="instWawancara" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="instAkarMasalah">Fakta, Kesenjangan &amp; Akar Masalah Tervalidasi</label>
+            <textarea id="instAkarMasalah" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="instRtl">Rencana Tindak Lanjut (Langkah, PIC, Tenggat &amp; Bukti)</label>
+            <textarea id="instRtl" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="instRingkasan">Ringkasan Praktik Baik &amp; Fokus Pendampingan Berikutnya</label>
+            <textarea id="instRingkasan" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+          <button type="button" class="btn btn-green" onclick="openPreview('INSTRUMEN')">🖨️ Pratinjau &amp; Unduh Instrumen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 5: PRATINJAU & UNDUH DOKUMEN STANDAR -->
+    <section id="sec-preview" class="view-section">
+      <div class="card no-print">
+        <h2>
+          <span>5. Pratinjau Dokumen Presisi &amp; Pusat Unduhan (Laptop &amp; Android)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" onclick="renderPreview('PROGRAM')">Lihat Program Pendampingan</button>
+            <button type="button" class="btn btn-sm btn-teal" onclick="renderPreview('INSTRUMEN')">Lihat Instrumen Monev</button>
+          </div>
+        </h2>
+        <p class="hint" style="margin:0 0 10px">
+          Nama file unduhan otomatis menyesuaikan jenis dokumen dan nama pengawas: <strong id="previewFileNameLabel">Program_Pendampingan_SMP - Pengawas.pdf</strong>
+        </p>
+        <div class="btn-group">
+          <button type="button" class="btn btn-red" onclick="downloadPDF()">📕 Unduh PDF (.pdf)</button>
+          <button type="button" class="btn" onclick="downloadDOCX()">📘 Unduh Word (.docx)</button>
+          <button type="button" class="btn btn-green" onclick="downloadXLSX()">📊 Unduh Excel (.xlsx)</button>
+          <button type="button" class="btn btn-amber" onclick="window.print()">🖨️ Cetak Langsung</button>
+          <button type="button" class="btn btn-teal" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet" id="paperOutput"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Program disusun oleh IFS &bull; Sistem Generator Program &amp; Instrumen Kepengawasan
+  </footer>
+</div>
+
+<!-- MENU NAVIGASI MENGAMBANG (DRAGGABLE) -->
+<div class="floating-dock" id="floatingDock" title="Geser ke kanan-kiri atau atas-bawah">
+  <div class="floating-handle" id="floatingHandle">
+    <span>✥ Navigasi Cepat (Geser)</span>
+    <span style="opacity:0.75">IFS</span>
+  </div>
+  <div class="floating-actions">
+    <button type="button" class="f-ai" onclick="triggerActiveAI()">✨ Isi Otomatis</button>
+    <button type="button" class="f-gs" onclick="saveCurrentData('SIMPAN')">💾 SIMPAN</button>
+    <button type="button" class="f-prev" onclick="openPreview(activeDocType)">👁️ Pratinjau</button>
+    <button type="button" onclick="downloadPDF()">📕 PDF</button>
+  </div>
+</div>
+
+<!-- NOTIFIKASI TOAST -->
+<div class="toast" id="toastBox" role="status"></div>
+
+<!-- MODAL KONFIRMASI RESET AMAN -->
+<div id="resetModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:12px;max-width:430px;width:100%;padding:20px 22px;box-shadow:0 14px 34px rgba(0,0,0,0.22);border:1px solid #cbd5e1">
+    <h3 style="margin:0 0 8px;color:var(--navy);font-size:1.05rem">🔄 Mulai Sesi Baru / Reset Formulir?</h3>
+    <p style="margin:0 0 16px;font-size:0.88rem;color:var(--ink)">Seluruh isian formulir untuk akun aktif ini akan dikosongkan. Pastikan Anda sudah menekan <b>Ekspor Backup (.json)</b> jika masih memerlukan salinan data lama.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn btn-sec" onclick="closeResetModal()">Batal</button>
+      <button type="button" class="btn btn-red" onclick="confirmResetAll()">Ya, Kosongkan Formulir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_PREFIX = "kepengawasan_ifs_data_";
+const STORAGE_ACCOUNTS = "kepengawasan_ifs_accounts_v3";
+const STORAGE_SESSION = "kepengawasan_ifs_active_code_v3";
+const STORAGE_LAST_NIP = "kepengawasan_ifs_last_nip_v3";
+const MAX_SCHOOLS = 20;
+const $ = id => document.getElementById(id);
+
+let currentGeneratedCode = "";
+let activeDocType = "PROGRAM";
+let activeSchoolIndex = 0;
+
+function getDataStorageKey() {
+  const code = (localStorage.getItem(STORAGE_SESSION) || "DEFAULT").toUpperCase();
+  return STORAGE_PREFIX + code;
+}
+
+/* SISTEM LOGIN (AUTO-FILL KODE DARI NIP) & REGISTRASI 4 KARAKTER ACAK DARI NIK */
+function generateRandom4FromNik(nikRaw) {
+  const cleanNik = String(nikRaw || "").replace(/\D/g, "");
+  if (cleanNik.length < 4) return "";
+  const chars = cleanNik.split("");
+  const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let result = "";
+  for (let i = 0; i < 3; i++) {
+    result += chars[Math.floor(Math.random() * chars.length)];
+  }
+  const nikSum = chars.reduce((acc, d) => acc + Number(d), 0);
+  result += alpha[(nikSum + Math.floor(Math.random() * alpha.length)) % alpha.length];
+  return result.split("").sort(() => Math.random() - 0.5).join("");
+}
+
+function previewGeneratedCodeFromNik() {
+  const cleanNik = ($("regNik")?.value || "").replace(/\D/g, "");
+  if (cleanNik.length >= 4) {
+    if (!currentGeneratedCode || currentGeneratedCode.length !== 4) {
+      currentGeneratedCode = generateRandom4FromNik(cleanNik);
+    }
+    if ($("regGeneratedCodeDisplay")) $("regGeneratedCodeDisplay").textContent = currentGeneratedCode;
+  } else {
+    currentGeneratedCode = "";
+    if ($("regGeneratedCodeDisplay")) $("regGeneratedCodeDisplay").textContent = "----";
+  }
+}
+
+function regenerateCodeFromNik() {
+  const nik = ($("regNik")?.value || "").replace(/\D/g, "");
+  if (nik.length < 4) {
+    showToast("Masukkan minimal 4 digit NIK terlebih dahulu.", "err");
+    $("regNik")?.focus();
+    return;
+  }
+  currentGeneratedCode = generateRandom4FromNik(nik);
+  if ($("regGeneratedCodeDisplay")) $("regGeneratedCodeDisplay").textContent = currentGeneratedCode;
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === "login";
+  $("tabBtnLogin")?.classList.toggle("active", isLogin);
+  $("tabBtnRegister")?.classList.toggle("active", !isLogin);
+  $("authPaneLogin")?.classList.toggle("active", isLogin);
+  $("authPaneRegister")?.classList.toggle("active", !isLogin);
+  if ($("loginErrorMsg")) $("loginErrorMsg").textContent = "";
+}
+
+function getLocalAccounts() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalAccount(akunObj) {
+  const all = getLocalAccounts();
+  all[akunObj.kodeAkses.toUpperCase()] = akunObj;
+  localStorage.setItem(STORAGE_ACCOUNTS, JSON.stringify(all));
+}
+
+function autoFillCodeByNip(rawNip) {
+  const cleanNip = String(rawNip || "").replace(/\D/g, "");
+  const codeInput = $("loginKodeInput");
+  const errBox = $("loginErrorMsg");
+  if (!codeInput) return;
+
+  if (cleanNip.length < 8) {
+    if (errBox) errBox.textContent = "";
+    return;
+  }
+
+  const localAccs = getLocalAccounts();
+  const matched = Object.values(localAccs).find(
+    a => String(a.nipPengawas || "").replace(/\D/g, "") === cleanNip
+  );
+
+  if (matched && matched.kodeAkses) {
+    codeInput.value = String(matched.kodeAkses).toUpperCase();
+    if (errBox) {
+      errBox.style.color = "var(--green)";
+      errBox.textContent = `✔ Ditemukan: ${matched.namaPengawas || "Pengawas"}. Kode akses terisi otomatis.`;
+    }
+  } else {
+    if (errBox) {
+      errBox.style.color = "var(--muted)";
+      errBox.textContent = "";
+    }
+  }
+}
+
+function applyAccountToIdentitasForm(akun) {
+  if (!akun) return;
+  if ($("namaPengawas") && akun.namaPengawas) $("namaPengawas").value = akun.namaPengawas;
+  if ($("nipPengawas") && akun.nipPengawas) $("nipPengawas").value = akun.nipPengawas;
+  if ($("jabatanPengawas") && akun.jabatanPengawas) $("jabatanPengawas").value = akun.jabatanPengawas;
+  if ($("jenjangPendidikan") && akun.jenjangPendidikan) $("jenjangPendidikan").value = akun.jenjangPendidikan;
+  if ($("wilayahKerja") && akun.wilayahKerja) $("wilayahKerja").value = akun.wilayahKerja;
+  if ($("badgeKodeAkses")) $("badgeKodeAkses").textContent = `Akses: ${akun.kodeAkses}`;
+  updateTopBadges();
+}
+
+function handleRegisterAndEnter() {
+  const nik = ($("regNik")?.value || "").replace(/\D/g, "");
+  const nama = ($("regNama")?.value || "").trim();
+  const nip = ($("regNip")?.value || "").trim();
+  const jabatan = $("regJabatan")?.value || "Pengawas Sekolah Ahli Madya";
+  const jenjang = $("regJenjang")?.value || "SMP";
+  const wilayah = ($("regWilayah")?.value || "Kabupaten Garut").trim();
+
+  if (nik.length < 8) {
+    showToast("Mohon masukkan NIK Pengawas dengan benar (minimal 8–16 digit angka).", "err");
+    $("regNik")?.focus();
+    return;
+  }
+  if (!nama) {
+    showToast("Mohon lengkapi Nama Lengkap & Gelar Pengawas.", "err");
+    $("regNama")?.focus();
+    return;
+  }
+
+  if (!currentGeneratedCode || currentGeneratedCode.length !== 4) {
+    currentGeneratedCode = generateRandom4FromNik(nik);
+  }
+
+  const akun = {
+    kodeAkses: currentGeneratedCode.toUpperCase(),
+    nik,
+    namaPengawas: nama,
+    nipPengawas: nip,
+    jabatanPengawas: jabatan,
+    jenjangPendidikan: jenjang,
+    wilayahKerja: wilayah
+  };
+
+  saveLocalAccount(akun);
+  localStorage.setItem(STORAGE_SESSION, akun.kodeAkses);
+  if (akun.nipPengawas) localStorage.setItem(STORAGE_LAST_NIP, akun.nipPengawas);
+
+  applyAccountToIdentitasForm(akun);
+  saveCurrentData();
+  $("authScreen")?.classList.add("hidden");
+  showToast(`✔ Kode Akses "${akun.kodeAkses}" terdaftar! Selamat bekerja, ${akun.namaPengawas}.`, "ok");
+}
+
+function handleLoginWithCode() {
+  const code = ($("loginKodeInput")?.value || "").trim().toUpperCase();
+  const errBox = $("loginErrorMsg");
+  if (code.length !== 4) {
+    if (errBox) {
+      errBox.style.color = "var(--red)";
+      errBox.textContent = "Kode Akses harus terdiri dari 4 karakter.";
+    }
+    $("loginKodeInput")?.focus();
+    return;
+  }
+
+  const matched = getLocalAccounts()[code] || null;
+  if (matched) {
+    if (errBox) errBox.textContent = "";
+    localStorage.setItem(STORAGE_SESSION, matched.kodeAkses);
+    if (matched.nipPengawas) localStorage.setItem(STORAGE_LAST_NIP, matched.nipPengawas);
+    applyAccountToIdentitasForm(matched);
+    loadSavedDataForActiveAccount();
+    $("authScreen")?.classList.add("hidden");
+    showToast(`✔ Berhasil masuk! Selamat datang, ${matched.namaPengawas}.`, "ok");
+  } else {
+    if (errBox) {
+      errBox.style.color = "var(--red)";
+      errBox.textContent = "Kode Akses belum terdaftar di perangkat ini. Silakan daftarkan NIK Anda pada tab Daftar.";
+    }
+  }
+}
+
+function logoutSession() {
+  saveCurrentData();
+  localStorage.removeItem(STORAGE_SESSION);
+  const lastNip = localStorage.getItem(STORAGE_LAST_NIP) || "";
+  if ($("loginNipInput")) $("loginNipInput").value = lastNip;
+  if ($("loginKodeInput")) $("loginKodeInput").value = "";
+  if ($("loginErrorMsg")) $("loginErrorMsg").textContent = "";
+  $("authScreen")?.classList.remove("hidden");
+  if (lastNip) autoFillCodeByNip(lastNip);
+  showToast("Sesi dikunci. Silakan masuk kembali.", "info");
+}
+
+$("loginKodeInput")?.addEventListener("keydown", e => { if (e.key === "Enter") handleLoginWithCode(); });
+$("loginNipInput")?.addEventListener("keydown", e => { if (e.key === "Enter") handleLoginWithCode(); });
+
+/* DATA MASTER REGULASI & BANK MONEV */
+const sectionTitles = {
+  "sec-identitas": "Identitas Pengawas & Jenjang Satuan Pendidikan",
+  "sec-pbd": "Analisis Rapor Pendidikan / Rekomendasi PBD (.xlsx)",
+  "sec-program": "Program Pendampingan & Pengawasan Semester",
+  "sec-instrumen": "Instrumen Pendampingan, Monev Tematik & Observasi",
+  "sec-preview": "Pratinjau Dokumen Presisi & Pusat Unduhan"
+};
+
+const masterTujuanProgram = [
+  "Meningkatkan kapasitas kepemimpinan pembelajaran kepala sekolah dalam mengimplementasikan Pembelajaran Mendalam (Permendikdasmen No. 13/2025).",
+  "Menguatkan efektivitas siklus Sistem Penjaminan Mutu Internal (SPMI) dan Perencanaan Berbasis Data (PBD) di satuan pendidikan (Permendikdasmen No. 21/2026).",
+  "Mendorong pemanfaatan Rapor Pendidikan dan asesmen awal untuk perbaikan proses pembelajaran berkesadaran, bermakna, dan menggembirakan.",
+  "Mengoptimalkan komunitas belajar (Kombel) sekolah sebagai wahana refleksi, berbagi praktik baik, dan supervisi klinis-dialogis.",
+  "Menjamin tata kelola satuan pendidikan yang akuntabel, inklusif, aman, dan berorientasi pada 8 Dimensi Profil Lulusan."
+];
+
+const masterPrioritasProgram = [
+  "1. Penguatan Praktik Pembelajaran Mendalam (Berkesadaran, Bermakna, Menggembirakan)",
+  "2. Optimalisasi Siklus SPMI (Pemetaan, Perencanaan, Pelaksanaan, Evaluasi, Pengendalian)",
+  "3. Perencanaan Berbasis Data (PBD) & Sinkronisasi RKT/RKAS",
+  "4. Peningkatan Literasi, Numerasi & Karakter Murid",
+  "5. Penguatan Komunitas Belajar (Kombel) & Supervisi Akademik Dialogis",
+  "6. Penjaminan Mutu Asesmen Formatif & Penilaian Sumatif",
+  "7. Pengelolaan Kinerja GTK Berbasis Refleksi & Dampak Pembelajaran",
+  "8. Penciptaan Iklim Keamanan, Kebinekaan & Inklusivitas Satuan Pendidikan"
+];
+
+const defaultJadwalSemester = [
+  { bulan: "Bulan ke-1", fokus: "Pemetaan Rapor Pendidikan/PBD, penyelarasan RKT/RKAS, dan kesepakatan komitmen perubahan kepala sekolah", metode: "Coaching & Fasilitasi Dialogis", keluaran: "Profil Mutu Sekolah & Komitmen Perubahan (Lampiran A)" },
+  { bulan: "Bulan ke-2", fokus: "Pendampingan perencanaan Pembelajaran Mendalam & penguatan komunitas belajar (Kombel) sekolah", metode: "Lokakarya Mini & Mentoring", keluaran: "Perangkat Ajar Pembelajaran Mendalam & Jadwal Kombel" },
+  { bulan: "Bulan ke-3", fokus: "Observasi kelas Pembelajaran Mendalam, umpan balik supervisi akademik, dan monev tengah semester", metode: "Observasi Kelas & Refleksi Pasca-Observasi", keluaran: "Catatan Observasi Kelas & Tindak Lanjut Perbaikan" },
+  { bulan: "Bulan ke-4", fokus: "Pendampingan asesmen formatif/sumatif serta pemantauan pengelolaan kinerja GTK", metode: "Telaah Dokumen & Coaching Kelompok", keluaran: "Instrumen Monev Asesmen & Kinerja GTK" },
+  { bulan: "Bulan ke-5", fokus: "Pendampingan kesiapan penilaian sumatif akhir jenjang/tahun serta evaluasi keterlaksanaan program sekolah", metode: "Monitoring & Evaluasi Tematik", keluaran: "Berita Acara & Rekomendasi Perbaikan Mutu" },
+  { bulan: "Bulan ke-6", fokus: "Evaluasi capaian akhir semester, refleksi dampak pendampingan, dan penyusunan rekomendasi semester berikutnya", metode: "Refleksi Akhir & Pelaporan Berbasis Bukti", keluaran: "Laporan Hasil Pendampingan & Rekomendasi PBD" }
+];
+
+const dimensiProfilList = [
+  "1. Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+  "2. Kewargaan",
+  "3. Penalaran Kritis",
+  "4. Kreativitas",
+  "5. Kolaborasi",
+  "6. Kemandirian",
+  "7. Kesehatan",
+  "8. Komunikasi"
+];
+
+const MONEV_BANK = {
+  "SPMI_PM": {
+    label: "Monev Pembelajaran Mendalam & Penguatan SPMI",
+    jadwalRekomendasi: "Bulan ke-2 s.d. ke-4",
+    items: [
+      { aspek: "Perencanaan Pembelajaran Mendalam", indikator: "Guru merancang tujuan, asesmen awal, dan pengalaman belajar (memahami, mengaplikasi, merefleksi) selaras Permendikdasmen No. 13/2025 & No. 1/2026." },
+      { aspek: "Praktik Kelas Berkesadaran & Bermakna", indikator: "Pembelajaran mendorong partisipasi aktif, penalaran kritis, kontekstual, dan suasana menggembirakan bagi murid." },
+      { aspek: "Asesmen Formatif & Umpan Balik", indikator: "Guru melaksanakan asesmen formatif berkelanjutan dan memberikan umpan balik konstruktif untuk perbaikan belajar murid." },
+      { aspek: "Siklus SPMI & Peran TPMPS", indikator: "Kepala sekolah dan TPMPS menjalankan siklus pemetaan mutu, perencanaan PBD, pelaksanaan, evaluasi, dan pengendalian mutu." }
+    ]
+  },
+  "PENILAIAN_SUMATIF": {
+    label: "Monev Penilaian Sumatif Akhir Semester / Akhir Tahun / Akhir Jenjang",
+    jadwalRekomendasi: "Akhir Semester / Bulan ke-5",
+    items: [
+      { aspek: "Perencanaan & Kisi-Kisi Asesmen", indikator: "Tersedia SK panitia, POS penilaian, kisi-kisi soal berbasis HOTS/literasi-numerasi, dan kartu soal tervalidasi." },
+      { aspek: "Kualitas Instrumen & Rubrik", indikator: "Butir soal dan rubrik proyek/praktik selaras dengan capaian pembelajaran serta bebas bias." },
+      { aspek: "Pelaksanaan & Integritas Penilaian", indikator: "Pelaksanaan penilaian berlangsung tertib, objektif, inklusif bagi murid berkebutuhan khusus, dan terdokumentasi." },
+      { aspek: "Analisis Hasil & Tindak Lanjut", indikator: "Guru melakukan analisis ketuntasan/butir soal untuk program remedial, pengayaan, dan laporan hasil belajar." }
+    ]
+  },
+  "SPMB_MPLS": {
+    label: "Monev Sistem Penerimaan Murid Baru (SPMB) & MPLS",
+    jadwalRekomendasi: "Mei – Juli",
+    items: [
+      { aspek: "Kepatuhan Regulasi & Daya Tampung", indikator: "Juknis SPMB sekolah, jalur penerimaan (domisili, afirmasi, prestasi, mutasi), dan kuota rombel sesuai ketentuan." },
+      { aspek: "Transparansi & Layanan Informasi", indikator: "Informasi syarat, jadwal, mekanisme pendaftaran, dan posko pengaduan mudah diakses masyarakat secara transparan." },
+      { aspek: "Objektivitas Seleksi & Verifikasi", indikator: "Verifikasi berkas dan pemeringkatan calon murid dilaksanakan akuntabel tanpa pungutan liar." },
+      { aspek: "Perencanaan & Pelaksanaan MPLS", indikator: "Program MPLS ramah anak, bebas perpeloncoan, mengenalkan budaya positif, dan asesmen awal kesiapan murid." }
+    ]
+  },
+  "KINERJA_GTK": {
+    label: "Monev Pengelolaan Kinerja GTK (Kepmendikdasmen No. 271/O/2025)",
+    jadwalRekomendasi: "Bulan ke-1, ke-3 & ke-6",
+    items: [
+      { aspek: "Keselarasan RHK dengan Rapor Pendidikan", indikator: "Rencana Hasil Kerja (RHK) kepala sekolah dan guru selaras dengan indikator prioritas PBD satuan pendidikan." },
+      { aspek: "Pelaksanaan Observasi Kinerja", indikator: "Kepala sekolah melaksanakan pra-observasi, observasi pembelajaran/kinerja, dan diskusi tindak lanjut secara dialogis." },
+      { aspek: "Pengembangan Kompetensi & Kombel", indikator: "GTK aktif mengikuti kegiatan komunitas belajar dan mengimplementasikan hasil belajarnya di kelas." },
+      { aspek: "Bukti Dukung & Penilaian Akhir", indikator: "Dokumen bukti dukung perilaku kerja dan hasil kerja terunggah lengkap serta dinilai objektif oleh kepala sekolah." }
+    ]
+  },
+  "PBD_RKAS": {
+    label: "Monev Perencanaan Berbasis Data (PBD) & Sinkronisasi RKT/RKAS",
+    jadwalRekomendasi: "Bulan ke-1 & ke-5",
+    items: [
+      { aspek: "Identifikasi & Refleksi Rapor Pendidikan", indikator: "Satuan pendidikan menganalisis capaian indikator prioritas dan akar masalah level 2 secara partisipatif." },
+      { aspek: "Benahi Perencanaan (RKT)", indikator: "Kegiatan pembenahan mutu tertuang jelas dalam Rencana Kerja Tahunan (RKT) dengan target terukur." },
+      { aspek: "Sinkronisasi Anggaran (RKAS/ARKAS)", indikator: "Alokasi anggaran pada RKAS/ARKAS memprioritaskan kegiatan peningkatan mutu pembelajaran dan kompetensi GTK." },
+      { aspek: "Evaluasi Keterlaksanaan & Dampak", indikator: "Terdapat reviu berkala realisasi program RKT/RKAS terhadap peningkatan layanan belajar murid." }
+    ]
+  }
+};
+
+let schoolProfiles = Array.from({ length: MAX_SCHOOLS }, (_, idx) => ({
+  index: idx + 1,
+  sekolah: "",
+  npsn: "",
+  prioritas: "",
+  baseline: "",
+  akar: "",
+  komitmen: "",
+  target: ""
+}));
+
+let monevPackages = [createMonevPackageObject("SPMI_PM")];
+
+function showToast(msg, type = "info") {
+  const box = $("toastBox");
+  if (!box) return;
+  box.textContent = msg;
+  box.className = `toast show ${type}`;
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => box.classList.remove("show"), 4000);
+}
+
+function escapeHTML(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function parseSchoolLine(line) {
+  const raw = String(line || "").trim();
+  if (!raw) return { name: "", npsn: "" };
+  const mParen = raw.match(/^(.+?)\s*\((\d{8})\)\s*$/);
+  if (mParen) return { name: mParen[1].trim(), npsn: mParen[2] };
+  const mDash = raw.match(/^(.+?)\s*[-–]\s*(\d{8})\s*$/);
+  if (mDash) return { name: mDash[1].trim(), npsn: mDash[2] };
+  const mAny = raw.match(/\b(\d{8})\b/);
+  if (mAny) {
+    return {
+      name: raw.replace(mAny[0], "").replace(/[()\-–]/g, " ").replace(/\s+/g, " ").trim(),
+      npsn: mAny[1]
+    };
+  }
+  return { name: raw, npsn: "" };
+}
+
+function formatSchoolDisplay(name, npsn) {
+  const n = String(name || "").trim();
+  const id = String(npsn || "").trim();
+  if (!n && !id) return "";
+  if (n && id && !n.includes(id)) return `${n} (${id})`;
+  return n || id;
+}
+
+function navigateTo(targetId) {
+  document.querySelectorAll(".view-section").forEach(sec => sec.classList.toggle("active", sec.id === targetId));
+  document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.target === targetId));
+  if ($("topbarTitle") && sectionTitles[targetId]) $("topbarTitle").textContent = sectionTitles[targetId];
+  syncSchoolNamesFromIdentitas();
+  if (targetId === "sec-pbd") onSelectPbdTargetSchool(Number($("pbdTargetSchoolSelect")?.value || 0), false);
+  if (targetId === "sec-preview") renderPreview(activeDocType);
+  $("sidebar")?.classList.remove("open");
+  $("sidebarOverlay")?.classList.remove("show");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => navigateTo(btn.dataset.target)));
+$("menuToggle")?.addEventListener("click", () => {
+  $("sidebar")?.classList.toggle("open");
+  $("sidebarOverlay")?.classList.toggle("show");
+});
+$("sidebarOverlay")?.addEventListener("click", () => {
+  $("sidebar")?.classList.remove("open");
+  $("sidebarOverlay")?.classList.remove("show");
+});
+
+/* RENDER CHECKBOX & TABEL */
+function renderCheckboxes(containerId, items, name) {
+  const box = $(containerId);
+  if (!box) return;
+  box.innerHTML = "";
+  items.forEach((txt, idx) => {
+    const lbl = document.createElement("label");
+    lbl.className = "check-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.name = name;
+    cb.value = txt;
+    cb.checked = idx < 4;
+    if (cb.checked) lbl.classList.add("checked");
+    cb.addEventListener("change", () => {
+      lbl.classList.toggle("checked", cb.checked);
+      saveCurrentData();
+    });
+    const sp = document.createElement("span");
+    sp.textContent = txt;
+    lbl.appendChild(cb);
+    lbl.appendChild(sp);
+    box.appendChild(lbl);
+  });
+}
+
+function getChecked(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(el => el.value);
+}
+
+function setChecked(name, values) {
+  const set = new Set(values || []);
+  document.querySelectorAll(`input[name="${name}"]`).forEach(cb => {
+    cb.checked = set.has(cb.value);
+    cb.closest(".check-row")?.classList.toggle("checked", cb.checked);
+  });
+}
+
+function renderJadwalRows(rows = defaultJadwalSemester) {
+  const tbody = $("tbodyJadwal");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input value="${escapeHTML(r.bulan)}" oninput="saveCurrentData()"></td>
+      <td><textarea rows="2" oninput="saveCurrentData()">${escapeHTML(r.fokus)}</textarea></td>
+      <td><textarea rows="2" oninput="saveCurrentData()">${escapeHTML(r.metode)}</textarea></td>
+      <td><textarea rows="2" oninput="saveCurrentData()">${escapeHTML(r.keluaran)}</textarea></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function addCatatanRow(data = {}) {
+  const tbody = $("tbodyCatatan");
+  if (!tbody) return;
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input value="${escapeHTML(data.tanggal || "")}" placeholder="Tgl & Fokus" oninput="saveCurrentData()"></td>
+    <td><textarea rows="2" placeholder="Fakta & bukti teramati..." oninput="saveCurrentData()">${escapeHTML(data.bukti || "")}</textarea></td>
+    <td><textarea rows="2" placeholder="Hasil refleksi..." oninput="saveCurrentData()">${escapeHTML(data.refleksi || "")}</textarea></td>
+    <td><textarea rows="2" placeholder="Kesepakatan, PIC, Tenggat..." oninput="saveCurrentData()">${escapeHTML(data.kesepakatan || "")}</textarea></td>
+    <td>
+      <input class="cat-link-input" value="${escapeHTML(data.linkBukti || "")}" placeholder="Link Drive / Nama File..." oninput="saveCurrentData()">
+      <label class="btn btn-sec btn-sm" style="margin-top:5px;width:100%;justify-content:center;cursor:pointer">
+        📎 Catat Nama File
+        <input type="file" style="display:none" onchange="handleLocalEvidenceNote(this, this.closest('td').querySelector('.cat-link-input'))">
+      </label>
+    </td>
+    <td style="text-align:center">
+      <button type="button" class="btn btn-red btn-sm" title="Hapus baris" onclick="removeCatatanRow(this)">✕</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function removeCatatanRow(btn) {
+  const tbody = $("tbodyCatatan");
+  if (!tbody) return;
+  btn.closest("tr")?.remove();
+  if (!tbody.rows.length) addCatatanRow();
+  saveCurrentData();
+}
+
+function handleLocalEvidenceNote(fileInput, targetInput) {
+  const file = fileInput.files?.[0];
+  if (!file || !targetInput) return;
+  targetInput.value = targetInput.value.trim()
+    ? `${targetInput.value.trim()} | [Bukti: ${file.name}]`
+    : `[Bukti Fisik: ${file.name}]`;
+  fileInput.value = "";
+  syncMonevPackagesFromDOM();
+  saveCurrentData();
+  showToast(`Nama file "${file.name}" dicatat sebagai referensi bukti.`, "ok");
+}
+
+function buildScoreSelect(val = "3") {
+  const opts = ["1", "2", "3", "4", "BT"];
+  return `<select onchange="syncMonevPackagesFromDOM();saveCurrentData()">${opts.map(o => `<option value="${o}" ${o === val ? "selected" : ""}>${o === "1" ? "1 - Belum Tampak" : o === "2" ? "2 - Mulai Berkembang" : o === "3" ? "3 - Sesuai Harapan" : o === "4" ? "4 - Menguat" : "BT - Belum Teramati"}</option>`).join("")}</select>`;
+}
+
+/* MULTI-PAKET MONEV */
+function createMonevPackageObject(typeKey = "SPMI_PM") {
+  const bank = MONEV_BANK[typeKey] || MONEV_BANK["SPMI_PM"];
+  return {
+    typeKey,
+    title: bank.label,
+    tanggal: "",
+    linkBukti: "",
+    catatanMurid: "",
+    rows: bank.items.map(it => ({ aspek: it.aspek, indikator: it.indikator, skor: "3", bukti: "" }))
+  };
+}
+
+function computeMonevScoreSummary(rows = []) {
+  const validScores = rows.map(r => Number(r.skor)).filter(n => !Number.isNaN(n) && n >= 1 && n <= 4);
+  if (!validScores.length) return { avg: "-", label: "Belum Teramati (BT)", count: 0 };
+  const avgNum = validScores.reduce((a, b) => a + b, 0) / validScores.length;
+  const label = avgNum >= 3.5 ? "Menguat / Berkelanjutan" : avgNum >= 2.5 ? "Berkembang Sesuai Harapan" : avgNum >= 1.5 ? "Mulai Berkembang" : "Belum Tampak";
+  return { avg: avgNum.toFixed(2), label, count: validScores.length };
+}
+
+function syncMonevPackagesFromDOM() {
+  const cards = document.querySelectorAll(".monev-pkg-card");
+  if (!cards.length) return;
+  cards.forEach((card, idx) => {
+    if (!monevPackages[idx]) return;
+    const selType = card.querySelector(".monev-type-select");
+    if (selType) {
+      monevPackages[idx].typeKey = selType.value;
+      monevPackages[idx].title = MONEV_BANK[selType.value]?.label || selType.value;
+    }
+    monevPackages[idx].tanggal = card.querySelector(".monev-tgl-input")?.value || "";
+    monevPackages[idx].linkBukti = card.querySelector(".monev-link-input")?.value || "";
+    monevPackages[idx].catatanMurid = card.querySelector(".monev-murid-input")?.value || "";
+    monevPackages[idx].rows = [...card.querySelectorAll("tbody tr")].map(tr => ({
+      aspek: tr.children[0]?.innerText || "",
+      indikator: tr.children[1]?.innerText || "",
+      skor: tr.querySelector("select")?.value || "BT",
+      bukti: tr.querySelector("textarea")?.value || ""
+    }));
+  });
+}
+
+function renderMonevPackages() {
+  const container = $("monevPackagesContainer");
+  if (!container) return;
+  if (!monevPackages.length) monevPackages.push(createMonevPackageObject("SPMI_PM"));
+  container.innerHTML = "";
+
+  monevPackages.forEach((pkg, idx) => {
+    const card = document.createElement("div");
+    card.className = "monev-pkg-card";
+    const optionsHTML = Object.keys(MONEV_BANK).map(k =>
+      `<option value="${k}" ${k === pkg.typeKey ? "selected" : ""}>${escapeHTML(MONEV_BANK[k].label)}</option>`
+    ).join("");
+    const rowsHTML = (pkg.rows || []).map(r => `
+      <tr>
+        <td><strong>${escapeHTML(r.aspek)}</strong></td>
+        <td>${escapeHTML(r.indikator)}</td>
+        <td>${buildScoreSelect(r.skor || "3")}</td>
+        <td><textarea rows="2" placeholder="Tuliskan dokumen/bukti spesifik teramati..." oninput="syncMonevPackagesFromDOM();saveCurrentData()">${escapeHTML(r.bukti || "")}</textarea></td>
+      </tr>
+    `).join("");
+
+    card.innerHTML = `
+      <div class="monev-pkg-head">
+        <strong style="color:var(--navy);font-size:0.95rem">📦 Paket Monev ke-${idx + 1}</strong>
+        <div style="display:flex;gap:6px">
+          ${monevPackages.length > 1 ? `<button type="button" class="btn btn-red btn-sm" onclick="removeMonevPackage(${idx})">Hapus Paket</button>` : ""}
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Jenis / Fokus Instrumen Monev *</label>
+          <select class="monev-type-select" onchange="changeMonevPackageType(${idx}, this.value)">${optionsHTML}</select>
+        </div>
+        <div class="field">
+          <label>Jadwal / Tanggal Pelaksanaan Monev ke-${idx + 1}</label>
+          <input class="monev-tgl-input" value="${escapeHTML(pkg.tanggal || "")}" placeholder="Contoh: ${escapeHTML(MONEV_BANK[pkg.typeKey]?.jadwalRekomendasi || "Minggu ke-2")}" oninput="syncMonevPackagesFromDOM();saveCurrentData()">
+        </div>
+      </div>
+      <div class="table-scroll" style="margin-top:10px">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:22%">Aspek / Komponen</th>
+              <th style="width:36%">Indikator / Pertanyaan Panduan</th>
+              <th style="width:14%">Skor</th>
+              <th style="width:28%">Bukti Spesifik &amp; Catatan Faktual</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHTML}</tbody>
+        </table>
+      </div>
+      <div class="field" style="margin-top:9px">
+        <label style="font-size:0.82rem;color:var(--navy)">🗣️ Bukti Perilaku &amp; Suara Murid (Observasi Kelas / Keterlibatan Murid)</label>
+        <textarea class="monev-murid-input" rows="2" placeholder="Catat perilaku nyata & suara murid yang terlihat/terdengar..." oninput="syncMonevPackagesFromDOM();saveCurrentData()">${escapeHTML(pkg.catatanMurid || "")}</textarea>
+      </div>
+      <div class="evidence-bar">
+        <strong style="font-size:0.82rem;color:var(--navy)">🔗 Bukti Fisik Monev ke-${idx + 1}:</strong>
+        <input class="monev-link-input" style="flex:1;min-width:210px" value="${escapeHTML(pkg.linkBukti || "")}" placeholder="Tempel tautan Google Drive / Foto / Dokumen bukti fisik..." oninput="syncMonevPackagesFromDOM();saveCurrentData()">
+        <label class="btn btn-teal btn-sm" style="cursor:pointer;margin:0">
+          📎 Catat Nama File
+          <input type="file" style="display:none" onchange="handleLocalEvidenceNote(this, this.closest('.evidence-bar').querySelector('.monev-link-input'))">
+        </label>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function addMonevPackage() {
+  syncMonevPackagesFromDOM();
+  const keys = Object.keys(MONEV_BANK);
+  const used = new Set(monevPackages.map(p => p.typeKey));
+  const nextKey = keys.find(k => !used.has(k)) || keys[monevPackages.length % keys.length];
+  monevPackages.push(createMonevPackageObject(nextKey));
+  renderMonevPackages();
+  saveCurrentData();
+  showToast(`Paket Monev ke-${monevPackages.length} ditambahkan & otomatis tersinkron ke Program Pendampingan!`, "ok");
+}
+
+function removeMonevPackage(idx) {
+  syncMonevPackagesFromDOM();
+  monevPackages.splice(idx, 1);
+  renderMonevPackages();
+  saveCurrentData();
+}
+
+function changeMonevPackageType(idx, newTypeKey) {
+  syncMonevPackagesFromDOM();
+  const old = monevPackages[idx] || {};
+  monevPackages[idx] = createMonevPackageObject(newTypeKey);
+  monevPackages[idx].tanggal = old.tanggal || "";
+  monevPackages[idx].linkBukti = old.linkBukti || "";
+  monevPackages[idx].catatanMurid = old.catatanMurid || "";
+  renderMonevPackages();
+  saveCurrentData();
+}
+
+/* SINKRONISASI MULTI-SEKOLAH (1 - 20 SEKOLAH) */
+function syncSchoolNamesFromIdentitas() {
+  const rawLines = ($("sekolahBinaan")?.value || "").split("\n").map(s => s.trim()).filter(Boolean);
+  for (let i = 0; i < MAX_SCHOOLS; i++) {
+    if (rawLines[i]) {
+      const parsed = parseSchoolLine(rawLines[i]);
+      schoolProfiles[i].sekolah = parsed.name;
+      if (parsed.npsn) schoolProfiles[i].npsn = parsed.npsn;
+    } else {
+      const hasDetail = Boolean((schoolProfiles[i].prioritas || schoolProfiles[i].baseline || schoolProfiles[i].akar).trim());
+      if (!hasDetail) {
+        schoolProfiles[i].sekolah = "";
+        schoolProfiles[i].npsn = "";
+      }
+    }
+  }
+  renderSchoolSelectors();
+  loadActiveSchoolProfileToForm();
+}
+
+function syncSchoolProfilesToIdentitasTextarea() {
+  const lines = [];
+  for (let i = 0; i < MAX_SCHOOLS; i++) {
+    const p = schoolProfiles[i];
+    if (p.sekolah && p.sekolah.trim()) lines.push(formatSchoolDisplay(p.sekolah.trim(), p.npsn.trim()));
+  }
+  if ($("sekolahBinaan")) $("sekolahBinaan").value = lines.join("\n");
+}
+
+function renderSchoolSelectors() {
+  const selProg = $("activeSchoolSelector");
+  const selPbd = $("pbdTargetSchoolSelect");
+  const selInst = $("instSchoolSelector");
+  const pillsBox = $("schoolPillsContainer");
+
+  const prevPbd = selPbd ? Number(selPbd.value || 0) : 0;
+  const prevInst = selInst ? Number(selInst.value || 0) : 0;
+
+  if (selProg) selProg.innerHTML = "";
+  if (selPbd) selPbd.innerHTML = "";
+  if (selInst) selInst.innerHTML = "";
+  if (pillsBox) pillsBox.innerHTML = "";
+
+  for (let i = 0; i < MAX_SCHOOLS; i++) {
+    const p = schoolProfiles[i];
+    const disp = formatSchoolDisplay(p.sekolah, p.npsn);
+    const labelName = disp ? `Sekolah ${i + 1}: ${disp}` : `Sekolah ke-${i + 1} (Belum diisi)`;
+
+    [selProg, selPbd, selInst].forEach(sel => {
+      if (!sel) return;
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = labelName;
+      sel.appendChild(opt);
+    });
+
+    if (pillsBox) {
+      const hasContent = Boolean((p.prioritas || p.baseline || p.akar || p.komitmen || p.target).trim());
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = `school-pill-btn ${hasContent ? "has-data" : ""} ${i === activeSchoolIndex ? "active" : ""}`;
+      pill.textContent = p.sekolah ? `${i + 1}. ${p.sekolah.substring(0, 18)}` : `S-${i + 1}`;
+      pill.title = labelName;
+      pill.onclick = () => switchActiveSchoolProfile(i);
+      pillsBox.appendChild(pill);
+    }
+  }
+
+  if (selProg) selProg.value = activeSchoolIndex;
+  if (selPbd) selPbd.value = prevPbd;
+  if (selInst) selInst.value = prevInst;
+}
+
+function onSelectPbdTargetSchool(idx, overwriteIfFilled = true) {
+  const p = schoolProfiles[idx];
+  if (!p) return;
+  if ($("pbdSchoolName") && (overwriteIfFilled || !$("pbdSchoolName").value.trim())) $("pbdSchoolName").value = p.sekolah || "";
+  if ($("pbdSchoolNpsn") && (overwriteIfFilled || !$("pbdSchoolNpsn").value.trim())) $("pbdSchoolNpsn").value = p.npsn || "";
+  saveCurrentData();
+}
+
+function onEditPbdIdentityFields() {
+  const idx = Number($("pbdTargetSchoolSelect")?.value || 0);
+  const p = schoolProfiles[idx];
+  if (!p) return;
+  p.sekolah = $("pbdSchoolName")?.value.trim() || "";
+  p.npsn = $("pbdSchoolNpsn")?.value.trim() || "";
+  syncSchoolProfilesToIdentitasTextarea();
+  renderSchoolSelectors();
+  loadActiveSchoolProfileToForm();
+  saveCurrentData();
+}
+
+function onSelectInstrumenSchool(idx) {
+  const p = schoolProfiles[idx];
+  if (!p) return;
+  if ($("instSekolah")) $("instSekolah").value = p.sekolah || "";
+  if ($("instNpsn")) $("instNpsn").value = p.npsn || "";
+  if ($("instFokus") && p.prioritas) $("instFokus").value = p.prioritas;
+  saveCurrentData();
+}
+
+function loadActiveSchoolProfileToForm() {
+  const p = schoolProfiles[activeSchoolIndex];
+  if (!p) return;
+  if ($("lblActiveSchoolBadge")) $("lblActiveSchoolBadge").textContent = `Sekolah ke-${activeSchoolIndex + 1}`;
+  if ($("lampASekolah")) $("lampASekolah").value = formatSchoolDisplay(p.sekolah, p.npsn);
+  if ($("lampAPrioritas")) $("lampAPrioritas").value = p.prioritas || "";
+  if ($("lampABaseline")) $("lampABaseline").value = p.baseline || "";
+  if ($("lampAAkar")) $("lampAAkar").value = p.akar || "";
+  if ($("lampAKomitmen")) $("lampAKomitmen").value = p.komitmen || "";
+  if ($("lampATarget")) $("lampATarget").value = p.target || "";
+}
+
+function saveCurrentSchoolProfileField() {
+  const p = schoolProfiles[activeSchoolIndex];
+  if (!p) return;
+  const parsed = parseSchoolLine($("lampASekolah").value);
+  p.sekolah = parsed.name;
+  if (parsed.npsn) p.npsn = parsed.npsn;
+  p.prioritas = $("lampAPrioritas").value;
+  p.baseline = $("lampABaseline").value;
+  p.akar = $("lampAAkar").value;
+  p.komitmen = $("lampAKomitmen").value;
+  p.target = $("lampATarget").value;
+  syncSchoolProfilesToIdentitasTextarea();
+  renderSchoolSelectors();
+  saveCurrentData();
+}
+
+function switchActiveSchoolProfile(idx) {
+  saveCurrentSchoolProfileField();
+  activeSchoolIndex = Math.max(0, Math.min(MAX_SCHOOLS - 1, idx));
+  loadActiveSchoolProfileToForm();
+  renderSchoolSelectors();
+}
+
+/* EKSTRAKSI PRESISI EXCEL RAPOR PBD */
+function isValidSchoolCandidate(txt) {
+  const s = String(txt || "").trim();
+  if (!s || s.length < 4 || s.length > 65) return false;
+  if (/^(peningkatan|kemampuan|kualitas|iklim|karakter|indikator|rekomendasi|akar masalah|benahi|deskripsi|capaian|skor|nilai|tahun)/i.test(s)) return false;
+  return /\b(TK|KB|TPA|SPS|PAUD|SD|SDN|SDS|SMP|SMPN|SMPS|SMA|SMAN|SMAS|SMK|SMKN|SMKS|SLB|MI|MTs|MA|PKBM|SKB)\b/i.test(s);
+}
+
+function extractSchoolInfoFromWorkbook(workbook, fileName) {
+  let foundName = "";
+  let foundNpsn = "";
+  const cleanFile = fileName.replace(/\.[^.]+$/, "");
+  const fileNpsn = cleanFile.match(/\b(\d{8})\b/);
+  if (fileNpsn) foundNpsn = fileNpsn[1];
+  const fileMatch = cleanFile.match(/RAPOR[-_ ]PBD[-_ ](.+?)[-_ ]\d{8}/i);
+  if (fileMatch && fileMatch[1]) foundName = fileMatch[1].replace(/[-_]+/g, " ").trim();
+
+  for (const sheetName of workbook.SheetNames.slice(0, 4)) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 }).slice(0, 35);
+    for (const row of rows) {
+      for (let c = 0; c < row.length; c++) {
+        const cell = String(row[c] ?? "").trim();
+        if (!cell) continue;
+        if (!foundNpsn) {
+          const directNpsn = cell.match(/NPSN\s*[:\-]?\s*(\d{8})/i);
+          if (directNpsn) foundNpsn = directNpsn[1];
+          else if (/^NPSN$/i.test(cell)) {
+            const m = String(row[c + 1] ?? row[c + 2] ?? "").match(/(\d{8})/);
+            if (m) foundNpsn = m[1];
+          }
+        }
+        if (!foundName) {
+          const directName = cell.match(/(?:Nama\s+Satuan\s+Pendidikan|Nama\s+Sekolah|Satuan\s+Pendidikan)\s*[:\-]\s*(.+)/i);
+          if (directName && isValidSchoolCandidate(directName[1])) foundName = directName[1].trim();
+          else if (/^(?:Nama\s+Satuan\s+Pendidikan|Nama\s+Sekolah|Satuan\s+Pendidikan)$/i.test(cell)) {
+            const nextVal = String(row[c + 1] ?? row[c + 2] ?? "").trim();
+            if (isValidSchoolCandidate(nextVal)) foundName = nextVal;
+          } else if (isValidSchoolCandidate(cell) && !cell.includes(":")) foundName = cell;
+        }
+      }
+    }
+  }
+  return { name: foundName, npsn: foundNpsn };
+}
+
+$("pbdExcelFile")?.addEventListener("change", async function (e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  $("pbdFileStatus").textContent = `Membaca file "${file.name}"...`;
+
+  try {
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(data, { type: "array" });
+    const detected = extractSchoolInfoFromWorkbook(workbook, file.name);
+    let targetIdx = Number($("pbdTargetSchoolSelect")?.value || 0);
+
+    if (detected.name) {
+      const existingIdx = schoolProfiles.findIndex(p =>
+        (detected.npsn && p.npsn === detected.npsn) ||
+        (p.sekolah && p.sekolah.toLowerCase() === detected.name.toLowerCase())
+      );
+      if (existingIdx !== -1) targetIdx = existingIdx;
+      else if (schoolProfiles[targetIdx]?.sekolah && isValidSchoolCandidate(schoolProfiles[targetIdx].sekolah)) {
+        const firstEmpty = schoolProfiles.findIndex(p => !p.sekolah.trim());
+        if (firstEmpty !== -1) targetIdx = firstEmpty;
+      }
+
+      schoolProfiles[targetIdx].sekolah = detected.name;
+      if (detected.npsn) schoolProfiles[targetIdx].npsn = detected.npsn;
+      syncSchoolProfilesToIdentitasTextarea();
+      renderSchoolSelectors();
+      if ($("pbdTargetSchoolSelect")) $("pbdTargetSchoolSelect").value = targetIdx;
+      if ($("pbdSchoolName")) $("pbdSchoolName").value = detected.name;
+      if ($("pbdSchoolNpsn")) $("pbdSchoolNpsn").value = detected.npsn || "";
+      if ($("instSekolah") && !$("instSekolah").value.trim()) $("instSekolah").value = detected.name;
+      if ($("instNpsn") && detected.npsn && !$("instNpsn").value.trim()) $("instNpsn").value = detected.npsn;
+      switchActiveSchoolProfile(targetIdx);
+    }
+
+    $("pbdFileStatus").textContent = `✔ File "${file.name}" terbaca (${detected.name || "Sekolah terdeteksi"}${detected.npsn ? " - NPSN: " + detected.npsn : ""}).`;
+    analyzePbdData();
+  } catch (err) {
+    $("pbdFileStatus").textContent = "Gagal membaca file Excel. Pastikan format file valid (.xlsx / .xls).";
+    showToast("Gagal membaca file Excel Rapor PBD.", "err");
+  }
+});
+
+function analyzePbdData() {
+  const jenjang = $("jenjangPendidikan")?.value || "SMP";
+  const targetIdx = Number($("pbdTargetSchoolSelect")?.value || 0);
+  const selectedSchool = $("pbdSchoolName")?.value.trim() || schoolProfiles[targetIdx]?.sekolah || `Sekolah Binaan ke-${targetIdx + 1}`;
+  const selectedNpsn = $("pbdSchoolNpsn")?.value.trim() || schoolProfiles[targetIdx]?.npsn || "";
+  if ($("pbdSchoolName") && !$("pbdSchoolName").value.trim()) $("pbdSchoolName").value = selectedSchool;
+
+  $("pbdRingkasan").value = `Capaian Literasi dan Numerasi pada ${selectedSchool}${selectedNpsn ? " (NPSN: " + selectedNpsn + ")" : ""} jenjang ${jenjang} menunjukkan perlunya penguatan kompetensi membaca teks informasi dan penalaran kuantitatif, disertai peningkatan kualitas aktivasi kognitif pembelajaran.`;
+  $("pbdAkarMasalah").value = `Perencanaan pembelajaran belum sepenuhnya diawali asesmen awal kesiapan belajar murid, serta supervisi akademik kepala sekolah belum berfokus pada refleksi pengalaman belajar mendalam.`;
+  $("pbdRekomendasi").value = `Melaksanakan pendampingan berbasis coaching kepada kepala sekolah untuk menggerakkan komunitas belajar dalam merancang Pembelajaran Mendalam dan umpan balik formatif.`;
+  saveCurrentData();
+  showToast("✨ Analisis Rapor PBD berhasil dirumuskan!", "ok");
+}
+
+function applyPbdToSchoolProfile() {
+  const targetIdx = Number($("pbdTargetSchoolSelect")?.value || 0);
+  switchActiveSchoolProfile(targetIdx);
+  const schoolName = $("pbdSchoolName").value.trim() || schoolProfiles[targetIdx].sekolah || `Sekolah ke-${targetIdx + 1}`;
+  const schoolNpsn = $("pbdSchoolNpsn").value.trim() || schoolProfiles[targetIdx].npsn || "";
+
+  schoolProfiles[targetIdx].sekolah = schoolName;
+  schoolProfiles[targetIdx].npsn = schoolNpsn;
+  schoolProfiles[targetIdx].baseline = $("pbdRingkasan").value.trim();
+  schoolProfiles[targetIdx].akar = $("pbdAkarMasalah").value.trim();
+  schoolProfiles[targetIdx].target = $("pbdRekomendasi").value.trim();
+  if (!schoolProfiles[targetIdx].prioritas) {
+    schoolProfiles[targetIdx].prioritas = "Peningkatan Literasi, Numerasi & Praktik Pembelajaran Mendalam";
+  }
+
+  syncSchoolProfilesToIdentitasTextarea();
+  loadActiveSchoolProfileToForm();
+  renderSchoolSelectors();
+  saveCurrentData();
+  navigateTo("sec-program");
+  showToast(`Hasil analisis PBD disalin ke Profil Sekolah ke-${targetIdx + 1}!`, "ok");
+}
+
+/* GENERATOR OTOMATIS LOKAL (INSTAN & ANTI-ERROR) */
+function generateProgramAuto() {
+  const jenjang = $("jenjangPendidikan").value;
+  const wilayah = $("wilayahKerja").value || "Kabupaten Garut";
+  const periode = $("periode").value || "Semester Genap";
+
+  $("progLatar").value = `Program ini merupakan kerangka pendampingan profesional pengawas sekolah jenjang ${jenjang} di wilayah ${wilayah} pada ${periode} yang berbasis kebutuhan satuan pendidikan, data Rapor Pendidikan/PBD, refleksi, dan bukti praktik pembelajaran.\n\nPengawasan dilaksanakan sebagai pendampingan setara dan dialogis kepada kepala sekolah untuk menguatkan kepemimpinan pembelajaran dan siklus SPMI (Permendikdasmen No. 21 Tahun 2026) serta penerapan Pembelajaran Mendalam (Permendikdasmen No. 13 Tahun 2025) tanpa mengambil alih kewenangan kepala sekolah maupun Tim Penjaminan Mutu Pendidikan Sekolah.`;
+  $("lampAPrioritas").value = "Peningkatan Kualitas Pembelajaran Mendalam & Penguatan Siklus SPMI";
+  $("lampABaseline").value = `Rapor Pendidikan jenjang ${jenjang} menunjukkan capaian kualitas pembelajaran dan literasi/numerasi pada kategori sedang dan perlu pendampingan berkelanjutan.`;
+  $("lampAAkar").value = "Supervisi akademik belum sepenuhnya berfokus pada pengalaman belajar murid serta pemanfaatan asesmen formatif belum optimal.";
+  $("lampAKomitmen").value = "Kepala sekolah berkomitmen memimpin siklus supervisi klinis-dialogis dan mengaktifkan komunitas belajar mingguan.";
+  $("lampATarget").value = "Minimal 85% guru menerapkan prinsip berkesadaran, bermakna, menggembirakan pada akhir semester dibuktikan dengan catatan observasi dan artefak murid.";
+  saveCurrentSchoolProfileField();
+  showToast("✨ Draf Program Pendampingan berhasil disusun!", "ok");
+}
+
+function generateInstrumenAuto() {
+  syncMonevPackagesFromDOM();
+  const jenjang = $("jenjangPendidikan").value;
+  const curP = schoolProfiles[activeSchoolIndex];
+  if (!$("instSekolah").value) $("instSekolah").value = curP?.sekolah || `Satuan Pendidikan ${jenjang}`;
+  if (!$("instNpsn").value && curP?.npsn) $("instNpsn").value = curP.npsn;
+
+  $("instWawancara").value = "Kepala sekolah dan tim menyampaikan kesiapan pelaksanaan Pembelajaran Mendalam, perangkat asesmen sumatif, serta transparansi layanan SPMB; guru mulai menguatkan umpan balik formatif.";
+  $("instAkarMasalah").value = "Perencanaan asesmen dan refleksi pembelajaran sudah berjalan, namun konsistensi analisis butir soal serta dokumentasi tindak lanjut supervisi masih perlu diperkuat.";
+  $("instRtl").value = "1. Penguatan analisis hasil asesmen dan refleksi akhir sesi di Kombel (PIC: Wakasek Kurikulum, Tenggat: 2 minggu). 2. Verifikasi kelengkapan dokumen SPMB/Kinerja (PIC: Kepala Sekolah & Pengawas).";
+  $("instRingkasan").value = "Praktik baik: kolaborasi tim sekolah sangat responsif. Fokus berikutnya: pendalaman asesmen formatif dan tindak lanjut hasil monev tematik.";
+
+  document.querySelectorAll(".monev-pkg-card").forEach((card, pIdx) => {
+    const pkgTitle = monevPackages[pIdx]?.title || "Monev";
+    card.querySelectorAll("tbody tr").forEach(tr => {
+      const aspek = tr.children[0]?.innerText || "";
+      const ta = tr.querySelector("textarea");
+      if (ta && !ta.value.trim()) {
+        ta.value = `Terverifikasi pada aspek ${aspek} (${pkgTitle}) melalui telaah dokumen resmi, observasi lapangan, dan wawancara tahap ${$("instTahap").value}.`;
+      }
+    });
+  });
+
+  syncMonevPackagesFromDOM();
+  saveCurrentData();
+  showToast(`✨ Seluruh ${monevPackages.length} paket Monev & RTL berhasil dilengkapi!`, "ok");
+}
+
+function triggerActiveAI() {
+  if ($("sec-pbd").classList.contains("active")) return analyzePbdData();
+  if ($("sec-instrumen").classList.contains("active")) return generateInstrumenAuto();
+  return generateProgramAuto();
+}
+
+/* KOLEKSI DATA, PENYIMPANAN LOKAL & BACKUP JSON */
+function getJadwalFromDOM() {
+  return [...document.querySelectorAll("#tbodyJadwal tr")].map(tr => {
+    const cells = tr.querySelectorAll("input, textarea");
+    return { bulan: cells[0]?.value || "", fokus: cells[1]?.value || "", metode: cells[2]?.value || "", keluaran: cells[3]?.value || "" };
+  });
+}
+
+function getLampiranBFromDOM() {
+  return [...document.querySelectorAll("#tbodyCatatan tr")].map(tr => {
+    const cells = tr.querySelectorAll("input, textarea");
+    return { tanggal: cells[0]?.value || "", bukti: cells[1]?.value || "", refleksi: cells[2]?.value || "", kesepakatan: cells[3]?.value || "", linkBukti: cells[4]?.value || "" };
+  });
+}
+
+function collectAllPayload() {
+  syncMonevPackagesFromDOM();
+  const normalizedProfiles = schoolProfiles.map(p => ({ ...p, sekolah: formatSchoolDisplay(p.sekolah, p.npsn) }));
+  return {
+    kodeAkses: (localStorage.getItem(STORAGE_SESSION) || "").toUpperCase(),
+    identitas: {
+      namaPengawas: $("namaPengawas").value.trim(),
+      nipPengawas: $("nipPengawas").value.trim(),
+      jabatanPengawas: $("jabatanPengawas").value,
+      jenjangPendidikan: $("jenjangPendidikan").value,
+      wilayahKerja: $("wilayahKerja").value.trim(),
+      tahunPelajaran: $("tahunPelajaran").value.trim(),
+      periode: $("periode").value.trim(),
+      tanggalDokumen: $("tanggalDokumen").value.trim(),
+      sekolahBinaan: $("sekolahBinaan").value.trim()
+    },
+    pbd: {
+      namaSekolah: $("pbdSchoolName")?.value.trim() || "",
+      npsn: $("pbdSchoolNpsn")?.value.trim() || "",
+      ringkasan: $("pbdRingkasan")?.value.trim() || "",
+      akarMasalah: $("pbdAkarMasalah")?.value.trim() || "",
+      rekomendasi: $("pbdRekomendasi")?.value.trim() || ""
+    },
+    program: {
+      latarBelakang: $("progLatar").value.trim(),
+      tujuanList: getChecked("progTujuan"),
+      prioritasList: getChecked("progPrioritas"),
+      jadwal: getJadwalFromDOM(),
+      rencanaMonevList: monevPackages.map((m, idx) => ({
+        urutan: idx + 1,
+        jenis: m.title,
+        jadwal: m.tanggal || MONEV_BANK[m.typeKey]?.jadwalRekomendasi || "-",
+        linkBukti: m.linkBukti || ""
+      })),
+      lampiranAList: normalizedProfiles,
+      lampiranB: getLampiranBFromDOM()
+    },
+    instrumen: {
+      namaSekolah: $("instSekolah").value.trim(),
+      npsn: $("instNpsn").value.trim(),
+      kepalaSekolah: $("instKepsek").value.trim(),
+      tanggalPendampingan: $("instTanggal").value.trim(),
+      tahapPendampingan: $("instTahap").value,
+      fokusPrioritas: $("instFokus").value.trim(),
+      paketMonevList: monevPackages,
+      dimensiProfil: getChecked("dimensiProfil"),
+      wawancara: $("instWawancara").value.trim(),
+      akarMasalah: $("instAkarMasalah").value.trim(),
+      rtl: $("instRtl").value.trim(),
+      ringkasan: $("instRingkasan").value.trim()
+    }
+  };
+}
+
+function saveCurrentData(notifyType = "") {
+  try {
+    const payload = collectAllPayload();
+    localStorage.setItem(getDataStorageKey(), JSON.stringify(payload));
+    if (notifyType === "SIMPAN") showToast("✔ Seluruh data berhasil disimpan di perangkat!", "ok");
+  } catch (e) {}
+}
+
+function applySavedStateObject(saved) {
+  if (!saved || !saved.identitas) return;
+  const id = saved.identitas;
+  if (id.namaPengawas) $("namaPengawas").value = id.namaPengawas;
+  if (id.nipPengawas) $("nipPengawas").value = id.nipPengawas;
+  if (id.jabatanPengawas) $("jabatanPengawas").value = id.jabatanPengawas;
+  if (id.jenjangPendidikan) $("jenjangPendidikan").value = id.jenjangPendidikan;
+  if (id.wilayahKerja) $("wilayahKerja").value = id.wilayahKerja;
+  if (id.tahunPelajaran) $("tahunPelajaran").value = id.tahunPelajaran;
+  if (id.periode) $("periode").value = id.periode;
+  if (id.tanggalDokumen) $("tanggalDokumen").value = id.tanggalDokumen;
+  if (id.sekolahBinaan) $("sekolahBinaan").value = id.sekolahBinaan;
+
+  if (saved.program) {
+    if (saved.program.latarBelakang) $("progLatar").value = saved.program.latarBelakang;
+    if (Array.isArray(saved.program.tujuanList)) setChecked("progTujuan", saved.program.tujuanList);
+    if (Array.isArray(saved.program.prioritasList)) setChecked("progPrioritas", saved.program.prioritasList);
+    if (Array.isArray(saved.program.jadwal) && saved.program.jadwal.length) renderJadwalRows(saved.program.jadwal);
+    if (Array.isArray(saved.program.lampiranAList) && saved.program.lampiranAList.length === MAX_SCHOOLS) {
+      schoolProfiles = saved.program.lampiranAList.map((p, idx) => {
+        const parsed = parseSchoolLine(p.sekolah || "");
+        return {
+          index: idx + 1,
+          sekolah: parsed.name || p.sekolah || "",
+          npsn: p.npsn || parsed.npsn || "",
+          prioritas: p.prioritas || "",
+          baseline: p.baseline || "",
+          akar: p.akar || "",
+          komitmen: p.komitmen || "",
+          target: p.target || ""
+        };
+      });
+    }
+    if (Array.isArray(saved.program.lampiranB) && saved.program.lampiranB.length) {
+      const tbody = $("tbodyCatatan");
+      if (tbody) tbody.innerHTML = "";
+      saved.program.lampiranB.forEach(row => addCatatanRow(row));
+    }
+  }
+
+  if (saved.pbd) {
+    const parsedPbd = parseSchoolLine(saved.pbd.namaSekolah || "");
+    if ($("pbdSchoolName")) $("pbdSchoolName").value = parsedPbd.name || saved.pbd.namaSekolah || "";
+    if ($("pbdSchoolNpsn")) $("pbdSchoolNpsn").value = saved.pbd.npsn || parsedPbd.npsn || "";
+    if (saved.pbd.ringkasan) $("pbdRingkasan").value = saved.pbd.ringkasan;
+    if (saved.pbd.akarMasalah) $("pbdAkarMasalah").value = saved.pbd.akarMasalah;
+    if (saved.pbd.rekomendasi) $("pbdRekomendasi").value = saved.pbd.rekomendasi;
+  }
+
+  if (saved.instrumen) {
+    const inst = saved.instrumen;
+    if (inst.namaSekolah) $("instSekolah").value = inst.namaSekolah;
+    if (inst.npsn) $("instNpsn").value = inst.npsn;
+    if (inst.kepalaSekolah) $("instKepsek").value = inst.kepalaSekolah;
+    if (inst.tanggalPendampingan) $("instTanggal").value = inst.tanggalPendampingan;
+    if (inst.tahapPendampingan) $("instTahap").value = inst.tahapPendampingan;
+    if (inst.fokusPrioritas) $("instFokus").value = inst.fokusPrioritas;
+    if (Array.isArray(inst.paketMonevList) && inst.paketMonevList.length) monevPackages = inst.paketMonevList;
+    if (Array.isArray(inst.dimensiProfil)) setChecked("dimensiProfil", inst.dimensiProfil);
+    if (inst.wawancara) $("instWawancara").value = inst.wawancara;
+    if (inst.akarMasalah) $("instAkarMasalah").value = inst.akarMasalah;
+    if (inst.rtl) $("instRtl").value = inst.rtl;
+    if (inst.ringkasan) $("instRingkasan").value = inst.ringkasan;
+  }
+
+  renderMonevPackages();
+  syncSchoolNamesFromIdentitas();
+  updateTopBadges();
+}
+
+function loadSavedDataForActiveAccount() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(getDataStorageKey()) || "null");
+    if (saved && saved.identitas) applySavedStateObject(saved);
+  } catch (e) {}
+}
+
+function exportBackupJSON() {
+  const payload = collectAllPayload();
+  const nama = ($("namaPengawas").value.trim() || "Pengawas").replace(/[\\/:*?"<>|]/g, "");
+  const fileName = `Backup_Kepengawasan_${nama}.json`;
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`✔ Backup "${fileName}" berhasil diunduh! Simpan file ini untuk pindah perangkat.`, "ok");
+}
+
+function importBackupJSON(fileInput) {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    try {
+      const parsed = JSON.parse(String(ev.target.result || "{}"));
+      if (!parsed.identitas) throw new Error("Format tidak sesuai");
+      applySavedStateObject(parsed);
+      saveCurrentData();
+      showToast(`✔ Backup "${file.name}" berhasil dipulihkan!`, "ok");
+    } catch (e) {
+      showToast("File backup tidak valid.", "err");
+    }
+    fileInput.value = "";
+  };
+  reader.readAsText(file);
+}
+
+/* PRATINJAU & UNDUH PDF / WORD / EXCEL */
+function getExportBaseFileName(docType = activeDocType) {
+  const nama = ($("namaPengawas").value.trim() || "Pengawas").replace(/[\\/:*?"<>|]/g, "");
+  const jenjang = $("jenjangPendidikan").value || "SMP";
+  const prefix = docType === "INSTRUMEN" ? `Instrumen_Pendampingan_Monev_${jenjang}` : `Program_Pendampingan_${jenjang}`;
+  return `${prefix} - ${nama}`;
+}
+
+function openPreview(docType = "PROGRAM") {
+  activeDocType = docType;
+  navigateTo("sec-preview");
+}
+
+function renderPreview(docType = activeDocType) {
+  activeDocType = docType;
+  const data = collectAllPayload();
+  const id = data.identitas;
+  const baseName = getExportBaseFileName(docType);
+  if ($("previewFileNameLabel")) $("previewFileNameLabel").textContent = `${baseName}.pdf / .docx / .xlsx`;
+
+  const container = $("paperOutput");
+  if (!container) return;
+
+  const ttdHTML = `
+    <div class="sign-box">
+      <div>${docType === "INSTRUMEN" ? `Mengetahui,<br>Kepala Sekolah,<br><br><br><br><strong>${escapeHTML(data.instrumen.kepalaSekolah || "........................................")}</strong>` : ""}</div>
+      <div style="text-align:center">
+        ${escapeHTML(id.tanggalDokumen || `${id.wilayahKerja || "Garut"}, ............................ 2027`)}<br>
+        ${escapeHTML(id.jabatanPengawas)},<br><br><br><br>
+        <strong>${escapeHTML(id.namaPengawas || "........................................")}</strong><br>
+        NIP. ${escapeHTML(id.nipPengawas || "........................................")}
+      </div>
+    </div>
+    <div class="paper-doc-footer">
+      <span>Program disusun oleh IFS</span>
+      <span>Dokumen Kepengawasan Berbasis SPMP &amp; Pembelajaran Mendalam</span>
+    </div>
+  `;
+
+  if (docType === "PROGRAM") {
+    const filledSchools = schoolProfiles.filter(p =>
+      (p.sekolah || "").trim() || (p.prioritas || "").trim() || (p.baseline || "").trim() || (p.akar || "").trim() || (p.komitmen || "").trim() || (p.target || "").trim()
+    );
+    const schoolsToPrint = filledSchools.length ? filledSchools : [schoolProfiles[0]];
+
+    const lampiranASectionsHTML = schoolsToPrint.map((p, idx) => {
+      const dispName = formatSchoolDisplay(p.sekolah, p.npsn);
+      return `
+      <div style="margin-bottom:14px;page-break-inside:avoid">
+        <div style="font-weight:bold;color:#143258;margin-bottom:4px">Sekolah Binaan ke-${p.index || (idx + 1)}: ${escapeHTML(dispName || "-")}</div>
+        <table class="paper-table" style="margin-top:2px">
+          <tr><th style="width:32%">Unsur Profil Mutu</th><th>Keterangan / Hasil Pemetaan</th></tr>
+          <tr><td><strong>Nama Sekolah / NPSN</strong></td><td>${escapeHTML(dispName || "-")}</td></tr>
+          <tr><td><strong>Prioritas Mutu yang Dipilih</strong></td><td>${escapeHTML(p.prioritas || "-")}</td></tr>
+          <tr><td><strong>Sumber Data &amp; Baseline</strong></td><td>${escapeHTML(p.baseline || "-")}</td></tr>
+          <tr><td><strong>Akar Masalah Tervalidasi</strong></td><td>${escapeHTML(p.akar || "-")}</td></tr>
+          <tr><td><strong>Komitmen Perubahan Kepala Sekolah</strong></td><td>${escapeHTML(p.komitmen || "-")}</td></tr>
+          <tr><td><strong>Target Semester, Indikator &amp; Bukti</strong></td><td>${escapeHTML(p.target || "-")}</td></tr>
+        </table>
+      </div>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="paper-header">
+        <h2>PROGRAM PENDAMPINGAN DAN PENGAWASAN</h2>
+        <p>Peningkatan Mutu Pembelajaran Mendalam dan Penjaminan Mutu Pendidikan pada Jenjang ${escapeHTML(id.jenjangPendidikan)}</p>
+        <p>Tahun Pelajaran ${escapeHTML(id.tahunPelajaran)} &bull; ${escapeHTML(id.periode)}</p>
+      </div>
+      <table class="paper-table">
+        <tr><th style="width:28%">Wilayah Kerja</th><td>${escapeHTML(id.wilayahKerja)}</td></tr>
+        <tr><th>Jenjang / Jabatan Pengawas</th><td>${escapeHTML(id.jenjangPendidikan)} / ${escapeHTML(id.jabatanPengawas)}</td></tr>
+        <tr><th>Nama Pengawas Sekolah</th><td>${escapeHTML(id.namaPengawas || "-")} (NIP. ${escapeHTML(id.nipPengawas || "-")})</td></tr>
+        <tr><th>Satuan Pendidikan Binaan</th><td>${escapeHTML(id.sekolahBinaan || "-").replace(/\n/g, "<br>")}</td></tr>
+      </table>
+
+      <div class="paper-section-title">I. Latar Belakang &amp; Peran Pendampingan</div>
+      <p style="white-space:pre-wrap;margin:4px 0 10px">${escapeHTML(data.program.latarBelakang || "-")}</p>
+
+      <div class="paper-section-title">II. Tujuan Pendampingan</div>
+      <ol style="margin:4px 0 10px;padding-left:20px">${data.program.tujuanList.map(t => `<li>${escapeHTML(t)}</li>`).join("")}</ol>
+
+      <div class="paper-section-title">III. Program Prioritas Pendampingan</div>
+      <ul style="margin:4px 0 10px;padding-left:20px">${data.program.prioritasList.map(p => `<li>${escapeHTML(p)}</li>`).join("")}</ul>
+
+      <div class="paper-section-title">IV. Jadwal Pendampingan Semester</div>
+      <table class="paper-table">
+        <thead><tr><th style="width:14%">Bulan</th><th style="width:32%">Fokus Kegiatan</th><th style="width:24%">Metode</th><th style="width:30%">Keluaran Minimum</th></tr></thead>
+        <tbody>${data.program.jadwal.map(j => `<tr><td><strong>${escapeHTML(j.bulan)}</strong></td><td>${escapeHTML(j.fokus)}</td><td>${escapeHTML(j.metode)}</td><td>${escapeHTML(j.keluaran)}</td></tr>`).join("")}</tbody>
+      </table>
+
+      <div class="paper-section-title">V. Rencana Paket Monitoring &amp; Evaluasi (Monev Terpadu)</div>
+      <table class="paper-table">
+        <thead><tr><th style="width:8%">No.</th><th style="width:44%">Jenis / Fokus Instrumen Monev</th><th style="width:24%">Jadwal Pelaksanaan</th><th style="width:24%">Tautan Bukti Fisik</th></tr></thead>
+        <tbody>${data.program.rencanaMonevList.map(m => `<tr><td style="text-align:center">${m.urutan}</td><td><strong>${escapeHTML(m.jenis)}</strong></td><td>${escapeHTML(m.jadwal)}</td><td style="word-break:break-all">${escapeHTML(m.linkBukti || "-")}</td></tr>`).join("")}</tbody>
+      </table>
+
+      <div class="paper-section-title">VI. Lampiran A: Profil Mutu &amp; Komitmen Perubahan Per Sekolah Binaan</div>
+      ${lampiranASectionsHTML}
+
+      <div class="paper-section-title">VII. Lampiran B: Catatan Pendampingan &amp; Bukti Fisik</div>
+      <table class="paper-table">
+        <thead><tr><th style="width:16%">Tanggal &amp; Fokus</th><th style="width:24%">Bukti / Temuan Faktual</th><th style="width:22%">Refleksi / Analisis</th><th style="width:20%">Kesepakatan, PIC &amp; Tenggat</th><th style="width:18%">Link Bukti Fisik</th></tr></thead>
+        <tbody>${data.program.lampiranB.map(c => `<tr><td>${escapeHTML(c.tanggal || "-")}</td><td>${escapeHTML(c.bukti || "-")}</td><td>${escapeHTML(c.refleksi || "-")}</td><td>${escapeHTML(c.kesepakatan || "-")}</td><td style="word-break:break-all">${escapeHTML(c.linkBukti || "-")}</td></tr>`).join("")}</tbody>
+      </table>
+      ${ttdHTML}
+    `;
+  } else {
+    const inst = data.instrumen;
+    const paketSectionsHTML = (inst.paketMonevList || []).map((pkg, pIdx) => {
+      const stat = computeMonevScoreSummary(pkg.rows || []);
+      return `
+      <div style="margin-bottom:14px;page-break-inside:avoid">
+        <div class="paper-section-title" style="margin-bottom:4px">Paket Monev ke-${pIdx + 1}: ${escapeHTML(pkg.title)}</div>
+        <div style="font-size:9.5pt;margin-bottom:4px">
+          <strong>Jadwal:</strong> ${escapeHTML(pkg.tanggal || MONEV_BANK[pkg.typeKey]?.jadwalRekomendasi || "-")} &nbsp;|&nbsp;
+          <strong>Tautan Bukti Fisik:</strong> <span style="word-break:break-all">${escapeHTML(pkg.linkBukti || "-")}</span>
+        </div>
+        <table class="paper-table" style="margin-top:2px">
+          <thead><tr><th style="width:22%">Aspek / Komponen</th><th style="width:36%">Indikator</th><th style="width:10%">Skor</th><th style="width:32%">Bukti &amp; Catatan Faktual</th></tr></thead>
+          <tbody>
+            ${(pkg.rows || []).map(r => `<tr><td><strong>${escapeHTML(r.aspek)}</strong></td><td>${escapeHTML(r.indikator)}</td><td style="text-align:center"><strong>${escapeHTML(r.skor)}</strong></td><td>${escapeHTML(r.bukti || "-")}</td></tr>`).join("")}
+            <tr>
+              <td colspan="2" style="background:#f8fafc"><strong>Rata-Rata Capaian (Indikator Teramati: ${stat.count})</strong></td>
+              <td style="text-align:center;background:#f8fafc"><strong>${escapeHTML(stat.avg)}</strong></td>
+              <td style="background:#f8fafc"><strong>Kategori: ${escapeHTML(stat.label)}</strong></td>
+            </tr>
+            <tr><td><strong>Bukti Perilaku &amp; Suara Murid</strong></td><td colspan="3">${escapeHTML(pkg.catatanMurid || "-")}</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="paper-header">
+        <h2>INSTRUMEN PENDAMPINGAN, MONITORING, DAN EVALUASI TERPADU</h2>
+        <p>Peningkatan Mutu Pembelajaran Mendalam dan Penjaminan Mutu Pendidikan pada Jenjang ${escapeHTML(id.jenjangPendidikan)}</p>
+        <p>Tahun Pelajaran ${escapeHTML(id.tahunPelajaran)} &bull; ${escapeHTML(id.periode)}</p>
+      </div>
+      <table class="paper-table">
+        <tr><th style="width:26%">Nama Sekolah / NPSN</th><td>${escapeHTML(inst.namaSekolah || "-")} / ${escapeHTML(inst.npsn || "-")}</td></tr>
+        <tr><th>Kepala Sekolah</th><td>${escapeHTML(inst.kepalaSekolah || "-")}</td></tr>
+        <tr><th>Pengawas Sekolah</th><td>${escapeHTML(id.namaPengawas || "-")} (${escapeHTML(id.jabatanPengawas)})</td></tr>
+        <tr><th>Tanggal &amp; Tahap SPMI</th><td>${escapeHTML(inst.tanggalPendampingan || "-")} &mdash; Tahap: <strong>${escapeHTML(inst.tahapPendampingan)}</strong></td></tr>
+        <tr><th>Fokus Prioritas Mutu</th><td>${escapeHTML(inst.fokusPrioritas || "-")}</td></tr>
+      </table>
+      ${paketSectionsHTML}
+      <div class="paper-section-title">Dimensi Profil Lulusan yang Dikembangkan</div>
+      <p style="margin:4px 0 10px">${escapeHTML(inst.dimensiProfil.join("; ") || "-")}</p>
+      <div class="paper-section-title">Wawancara Reflektif, Akar Masalah &amp; Rencana Tindak Lanjut (RTL)</div>
+      <table class="paper-table">
+        <tr><th style="width:28%">Catatan Wawancara Reflektif</th><td>${escapeHTML(inst.wawancara || "-")}</td></tr>
+        <tr><th>Fakta &amp; Akar Masalah</th><td>${escapeHTML(inst.akarMasalah || "-")}</td></tr>
+        <tr><th>Rencana Tindak Lanjut (RTL)</th><td>${escapeHTML(inst.rtl || "-")}</td></tr>
+        <tr><th>Ringkasan Praktik Baik &amp; Fokus Berikutnya</th><td>${escapeHTML(inst.ringkasan || "-")}</td></tr>
+      </table>
+      ${ttdHTML}
+    `;
+  }
+}
+
+function downloadPDF() {
+  renderPreview(activeDocType);
+  const fileName = `${getExportBaseFileName(activeDocType)}.pdf`;
+  if (typeof html2pdf === "undefined") { window.print(); return; }
+  showToast(`Menyiapkan file PDF "${fileName}"...`, "info");
+  html2pdf().set({
+    margin: [12, 12, 12, 12],
+    filename: fileName,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+  }).from($("paperOutput")).save().then(() => {
+    showToast(`✔ File PDF "${fileName}" berhasil diunduh!`, "ok");
+  }).catch(() => window.print());
+}
+
+function downloadDOCX() {
+  renderPreview(activeDocType);
+  const content = $("paperOutput").innerHTML;
+  const fileName = `${getExportBaseFileName(activeDocType)}.docx`;
+  const htmlWord = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${escapeHTML(fileName)}</title><style>@page{size:21cm 29.7cm;margin:1.5cm;}body{font-family:"Times New Roman",serif;font-size:11pt;line-height:1.35;color:#111;}.paper-header{text-align:center;border-bottom:2px solid #143258;padding-bottom:8px;margin-bottom:12px;}.paper-header h2{margin:0;font-size:13pt;color:#143258;}.paper-header p{margin:2px 0;font-size:10.5pt;font-weight:bold;}.paper-section-title{font-size:11pt;font-weight:bold;color:#143258;margin:12px 0 4px;}table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:10px;}th,td{border:1px solid #333;padding:5px 6px;vertical-align:top;text-align:left;}th{background-color:#e8eef5;font-weight:bold;}.sign-box{width:100%;margin-top:20px;}.paper-doc-footer{margin-top:16px;border-top:1px solid #999;font-size:8.5pt;color:#555;}</style></head><body>${content}</body></html>`;
+  const blob = new Blob(["\ufeff", htmlWord], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`✔ File "${fileName}" berhasil diunduh!`, "ok");
+}
+
+function downloadXLSX() {
+  if (typeof XLSX === "undefined") { showToast("Pustaka Excel sedang dimuat.", "err"); return; }
+  const data = collectAllPayload();
+  const wb = XLSX.utils.book_new();
+  const id = data.identitas;
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ["IDENTITAS PENGAWAS & PROGRAM KEPENGAWASAN (IFS)"],
+    ["Kode Akses", data.kodeAkses || "-"],
+    ["Nama Pengawas", id.namaPengawas],
+    ["NIP", id.nipPengawas],
+    ["Jabatan", id.jabatanPengawas],
+    ["Jenjang Pendidikan", id.jenjangPendidikan],
+    ["Wilayah Kerja", id.wilayahKerja],
+    ["Tahun Pelajaran / Periode", `${id.tahunPelajaran} - ${id.periode}`],
+    ["Sekolah Binaan", id.sekolahBinaan]
+  ]), "Identitas");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ["Bulan", "Fokus Kegiatan", "Metode", "Keluaran Minimum"],
+    ...data.program.jadwal.map(j => [j.bulan, j.fokus, j.metode, j.keluaran])
+  ]), "Jadwal_Pendampingan");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ["No", "Jenis Paket Monev", "Jadwal Pelaksanaan", "Tautan Bukti Fisik"],
+    ...data.program.rencanaMonevList.map(m => [m.urutan, m.jenis, m.jadwal, m.linkBukti])
+  ]), "Rencana_Monev");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ["Urutan", "Nama Sekolah", "NPSN", "Prioritas Mutu", "Baseline Rapor", "Akar Masalah", "Komitmen Kepsek", "Target Semester"],
+    ...schoolProfiles.filter(p => p.sekolah || p.prioritas || p.baseline).map(p => [`Sekolah ke-${p.index}`, p.sekolah, p.npsn, p.prioritas, p.baseline, p.akar, p.komitmen, p.target])
+  ]), "Profil_20_Sekolah");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ["Tanggal & Fokus", "Bukti / Temuan Faktual", "Refleksi / Analisis", "Kesepakatan, PIC & Tenggat", "Link Bukti Fisik"],
+    ...data.program.lampiranB.map(c => [c.tanggal, c.bukti, c.refleksi, c.kesepakatan, c.linkBukti])
+  ]), "Lampiran_B_Catatan");
+  const instRows = [["Paket Monev", "Jadwal", "Aspek / Komponen", "Indikator", "Skor", "Bukti / Catatan", "Tautan Bukti Fisik"]];
+  (data.instrumen.paketMonevList || []).forEach((pkg, i) => {
+    (pkg.rows || []).forEach(r => instRows.push([`Monev ${i + 1}: ${pkg.title}`, pkg.tanggal, r.aspek, r.indikator, r.skor, r.bukti, pkg.linkBukti]));
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(instRows), "Instrumen_Multi_Monev");
+  const fileName = `${getExportBaseFileName(activeDocType)}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+  showToast(`✔ File Excel "${fileName}" berhasil diunduh!`, "ok");
+}
+
+/* DRAGGABLE FLOATING DOCK */
+(function initDraggableDock() {
+  const dock = $("floatingDock"), handle = $("floatingHandle");
+  if (!dock || !handle) return;
+  let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+  function onDown(x, y) {
+    dragging = true;
+    const r = dock.getBoundingClientRect();
+    dock.style.right = "auto"; dock.style.bottom = "auto";
+    dock.style.left = r.left + "px"; dock.style.top = r.top + "px";
+    origLeft = r.left; origTop = r.top; startX = x; startY = y;
+  }
+  function onMove(x, y) {
+    if (!dragging) return;
+    dock.style.left = Math.max(6, Math.min(window.innerWidth - dock.offsetWidth - 6, origLeft + (x - startX))) + "px";
+    dock.style.top = Math.max(6, Math.min(window.innerHeight - dock.offsetHeight - 6, origTop + (y - startY))) + "px";
+  }
+  handle.addEventListener("mousedown", e => { onDown(e.clientX, e.clientY); e.preventDefault(); });
+  window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+  window.addEventListener("mouseup", () => { dragging = false; });
+  handle.addEventListener("touchstart", e => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  window.addEventListener("touchmove", e => { if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  window.addEventListener("touchend", () => { dragging = false; });
+})();
+
+function updateTopBadges() {
+  if ($("badgeJenjang")) $("badgeJenjang").textContent = "Jenjang: " + ($("jenjangPendidikan")?.value || "SMP");
+  if ($("badgeJabatan")) $("badgeJabatan").textContent = ($("jabatanPengawas")?.value || "").replace("Pengawas Sekolah ", "");
+}
+
+function openResetModal() { const m = $("resetModalOverlay"); if (m) m.style.display = "flex"; }
+function closeResetModal() { const m = $("resetModalOverlay"); if (m) m.style.display = "none"; }
+function confirmResetAll() {
+  localStorage.removeItem(getDataStorageKey());
+  closeResetModal();
+  location.reload();
+}
+
+$("jenjangPendidikan")?.addEventListener("change", () => { updateTopBadges(); saveCurrentData(); });
+$("jabatanPengawas")?.addEventListener("change", () => { updateTopBadges(); saveCurrentData(); });
+$("sekolahBinaan")?.addEventListener("input", () => {
+  syncSchoolNamesFromIdentitas();
+  onSelectPbdTargetSchool(Number($("pbdTargetSchoolSelect")?.value || 0), true);
+  saveCurrentData();
+});
+
+["namaPengawas", "nipPengawas", "wilayahKerja", "tahunPelajaran", "periode", "tanggalDokumen",
+ "progLatar", "instSekolah", "instNpsn", "instKepsek", "instTanggal", "instTahap", "instFokus",
+ "instWawancara", "instAkarMasalah", "instRtl", "instRingkasan", "pbdRingkasan", "pbdAkarMasalah", "pbdRekomendasi"
+].forEach(id => {
+  $(id)?.addEventListener("input", () => saveCurrentData());
+  $(id)?.addEventListener("change", () => saveCurrentData());
+});
+
+/* INISIALISASI */
+(function initApp() {
+  renderCheckboxes("progTujuanList", masterTujuanProgram, "progTujuan");
+  renderCheckboxes("progPrioritasList", masterPrioritasProgram, "progPrioritas");
+  renderCheckboxes("dimensiProfilList", dimensiProfilList, "dimensiProfil");
+  renderJadwalRows();
+  addCatatanRow({ tanggal: "Januari 2027 - Pemetaan Awal", bukti: "Rapor Pendidikan & RKT", refleksi: "Kesenjangan numerasi & refleksi pembelajaran", kesepakatan: "Penguatan Kombel & supervisi klinis (PIC: Kepala Sekolah)", linkBukti: "" });
+  renderSchoolSelectors();
+
+  const activeSessionCode = (localStorage.getItem(STORAGE_SESSION) || "").toUpperCase();
+  const savedAccs = getLocalAccounts();
+  if (activeSessionCode && savedAccs[activeSessionCode]) {
+    applyAccountToIdentitasForm(savedAccs[activeSessionCode]);
+    loadSavedDataForActiveAccount();
+    $("authScreen")?.classList.add("hidden");
+  } else {
+    $("authScreen")?.classList.remove("hidden");
+    const lastNip = localStorage.getItem(STORAGE_LAST_NIP) || "";
+    if (lastNip && $("loginNipInput")) {
+      $("loginNipInput").value = lastNip;
+      autoFillCodeByNip(lastNip);
+    }
+  }
+  renderMonevPackages();
+  syncSchoolNamesFromIdentitas();
+  onSelectPbdTargetSchool(0, false);
+  updateTopBadges();
+})();
+</script>
+</body>
+</html>
